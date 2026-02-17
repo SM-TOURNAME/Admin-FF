@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin FF - Manage System</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            /* Light Mode (Default) */
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            
+            --primary: #4f46e5; /* Indigo */
+            --primary-hover: #4338ca;
+            --accent: #0ea5e9;
+            --success: #10b981;
+            
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            --border-color: #e2e8f0;
+            --shadow-glow: 0 4px 20px rgba(79, 70, 229, 0.15);
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Dark Mode Variables */
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            
+            --primary: #6366f1; 
+            --primary-hover: #818cf8;
+            --accent: #38bdf8;
+            --success: #34d399;
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --border-color: #334155;
+            --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.15);
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+            background-color: var(--bg-body);
+            /* Background Gradients */
+            background-image: 
+                radial-gradient(circle at 10% 20%, var(--primary-glow) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, var(--accent-glow) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        [data-theme="dark"] body {
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --accent-glow: rgba(56, 189, 248, 0.15);
+        }
+        /* Light mode glows (subtle) */
+        body {
+            --primary-glow: rgba(79, 70, 229, 0.08);
+            --accent-glow: rgba(14, 165, 233, 0.08);
+        }
+
+        /* --- Header --- */
+        .header-nav {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-main);
+        }
+
+        /* --- IMPROVED TOGGLE SWITCH STYLING --- */
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-card);
+            padding: 6px 12px;
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+        }
+        
+        .theme-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+
+        .theme-switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1; /* Light Gray for OFF */
+            transition: .4s;
+            border-radius: 34px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s cubic-bezier(0.4, 0.0, 0.2, 1);
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        /* Icons inside the switch (Sun/Moon) */
+        .slider .icon {
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            z-index: 1;
+        }
+        
+        .icon-moon { left: 5px; opacity: 0; }
+        .icon-sun { right: 5px; opacity: 0; color: #fbbf24; } /* Yellow for sun */
+
+        /* When Checked (ON -> Dark Mode) */
+        input:checked + .slider {
+            background-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Icon Transitions */
+        input:checked + .slider .icon-moon { opacity: 1; }
+        input:not(:checked) + .slider .icon-sun { opacity: 1; }
+
+        .back-btn {
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-card);
+        }
+        .back-btn:hover {
+            background: var(--bg-input);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        /* --- Cards Grid --- */
+        .limits-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+
+        .limit-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            box-shadow: var(--shadow-card);
+        }
+
+        .limit-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-3px);
+        }
+
+        /* Decorative Gradient Line on Card */
+        .limit-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+            opacity: 0.6;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .label-group h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+        .label-group p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .icon-bg {
+            width: 40px;
+            height: 40px;
+            background: rgba(99, 102, 241, 0.1); 
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        /* --- Range Slider Styling --- */
+        .range-container {
+            margin-bottom: 15px;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            margin-bottom: 10px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        /* Number Input Styling */
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .currency-symbol {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .number-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 2px solid transparent;
+            color: var(--text-main);
+            padding: 12px 12px 12px 40px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .number-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        /* --- Save Button --- */
+        .action-area {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .btn-save {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-save:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-save:active { transform: scale(0.98); }
+        .btn-save:disabled { background: var(--text-muted); cursor: not-allowed; box-shadow: none; opacity: 0.7; }
+
+        /* --- Toast Notification --- */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            padding: 16px 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        [data-theme="dark"] .toast { box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+
+        .toast.show { transform: translateX(0); }
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid #ef4444; }
+        
+        .toast-icon { font-size: 1.2rem; }
+        .toast.success .toast-icon { color: var(--success); }
+        .toast.error .toast-icon { color: #ef4444; }
+        
+        .toast-content { font-size: 0.95rem; font-weight: 500; color: var(--text-main); }
+
+        /* Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        .btn-save.loading .spinner { display: block; }
+        .btn-save.loading span, .btn-save.loading i { display: none; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body { padding: 15px; }
+            .header-nav { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .theme-switch-wrapper { align-self: flex-end; }
+            .back-btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Header -->
+    <header class="header-nav">
+        <div class="page-title">
+            <i class="fa-solid fa-gears"></i> সিস্টেম লিমিট সেটআপ
+        </div>
+        
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <!-- Improved Toggle Switch -->
+            <div class="theme-switch-wrapper">
+                <label class="theme-switch" for="checkbox">
+                    <input type="checkbox" id="checkbox" />
+                    <div class="slider">
+                        <!-- Icons for visual feedback -->
+                        <span class="icon icon-moon"><i class="fa-solid fa-moon"></i></span>
+                        <span class="icon icon-sun"><i class="fa-solid fa-sun"></i></span>
+                    </div>
+                </label>
+                <span class="theme-label" id="theme-label-text">Light Mode</span>
+            </div>
+            
+            <a href="admin.html" class="back-btn">
+                <i class="fa-solid fa-arrow-left"></i> ফিরে যান
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Form -->
+    <form id="limits-form">
+        <div class="limits-grid">
+            
+            <!-- Card 1: Minimum Deposit -->
+            <div class="limit-card">
+                <div class="card-header">
+                    <div class="label-group">
+                        <h3>মিনিমাম ডিপোজিট</h3>
+                        <p>ইউজারদের সর্বনিম্ন ডিপোজিট লিমিট</p>
+                    </div>
+                    <div class="icon-bg">
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                    </div>
+                </div>
+                
+                <div class="range-container">
+                    <input type="range" id="minDepositRange" min="1" max="1000" step="1">
+                </div>
+                
+                <div class="input-wrapper">
+                    <span class="currency-symbol">৳</span>
+                    <input type="number" id="minDeposit" class="number-input" placeholder="10" min="1" required>
+                </div>
+            </div>
+
+            <!-- Card 2: Minimum Withdraw -->
+            <div class="limit-card">
+                <div class="card-header">
+                    <div class="label-group">
+                        <h3>মিনিমাম উইথড্র</h3>
+                        <p>উইথড্র রিকোয়েস্ট করার লিমিট</p>
+                    </div>
+                    <div class="icon-bg">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                    </div>
+                </div>
+                
+                <div class="range-container">
+                    <input type="range" id="minWithdrawRange" min="1" max="5000" step="10">
+                </div>
+
+                <div class="input-wrapper">
+                    <span class="currency-symbol">৳</span>
+                    <input type="number" id="minWithdraw" class="number-input" placeholder="100" min="1" required>
+                </div>
+            </div>
+
+            <!-- Card 3: Min Transfer -->
+            <div class="limit-card">
+                <div class="card-header">
+                    <div class="label-group">
+                        <h3>মিনিমাম ট্রান্সফার</h3>
+                        <p>উইনিংস থেকে ওয়ালেটে ট্রান্সফার</p>
+                    </div>
+                    <div class="icon-bg">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    </div>
+                </div>
+                
+                <div class="range-container">
+                    <input type="range" id="minTransferRange" min="1" max="1000" step="1">
+                </div>
+
+                <div class="input-wrapper">
+                    <span class="currency-symbol">৳</span>
+                    <input type="number" id="minTransfer" class="number-input" placeholder="10" min="1" required>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="action-area">
+            <button type="submit" class="btn-save" id="saveBtn">
+                <div class="spinner"></div>
+                <span><i class="fa-solid fa-floppy-disk"></i> সেভ সিস্টেম লিমিট</span>
+            </button>
+        </div>
+    </form>
+
+    <script type="module">
+        // --- FIREBASE SETUP ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsMkTVvmXhRcLxnYDw-lMC7cx-5XeOClA",
+            authDomain: "free-fire-tournament-4df88.firebaseapp.com",
+            databaseURL: "https://free-fire-tournament-4df88-default-rtdb.firebaseio.com",
+            projectId: "free-fire-tournament-4df88",
+            storageBucket: "free-fire-tournament-4df88.firebasestorage.app",
+            messagingSenderId: "478419003174",
+            appId: "1:478419003174:web:c6f9c523ff8fdf95b0c3e7"
+        };
+
+        const appInstance = initializeApp(firebaseConfig);
+        const dbService = getFirestore(appInstance);
+        const configCollection = doc(dbService, "config", "limits"); 
+        // --- END FIREBASE SETUP ---
+
+        // --- THEME TOGGLE LOGIC ---
+        const toggleSwitch = document.querySelector('.theme-switch input[type="checkbox"]');
+        const labelSpan = document.getElementById('theme-label-text');
+        const html = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        
+        if (savedTheme === 'dark') {
+            toggleSwitch.checked = true;
+            html.setAttribute('data-theme', 'dark');
+            labelSpan.textContent = "Dark Mode";
+        } else {
+            toggleSwitch.checked = false;
+            html.setAttribute('data-theme', 'light');
+            labelSpan.textContent = "Light Mode";
+        }
+
+        toggleSwitch.addEventListener('change', function(e) {
+            if (e.target.checked) {
+                html.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                labelSpan.textContent = "Dark Mode";
+            } else {
+                html.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                labelSpan.textContent = "Light Mode";
+            }
+        });
+
+        // --- SYNC SLIDERS AND INPUTS ---
+        const setupSync = (inputId, rangeId) => {
+            const input = document.getElementById(inputId);
+            const range = document.getElementById(rangeId);
+
+            input.addEventListener('input', () => { range.value = input.value; });
+            range.addEventListener('input', () => { input.value = range.value; });
+        };
+
+        setupSync('minDeposit', 'minDepositRange');
+        setupSync('minWithdraw', 'minWithdrawRange');
+        setupSync('minTransfer', 'minTransferRange');
+
+        // --- UI HELPERS ---
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+            
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} toast-icon"></i>
+                <div class="toast-content">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add('show'));
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        };
+
+        const setLoading = (isLoading) => {
+            const btn = document.getElementById('saveBtn');
+            if (isLoading) {
+                btn.classList.add('loading');
+                btn.disabled = true;
+            } else {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        };
+
+        // --- LOGIC ---
+        const loadSystemLimits = async () => {
+            try {
+                const docSnap = await getDoc(configCollection);
+                if (docSnap.exists()) {
+                    const l = docSnap.data();
+                    
+                    const setVal = (id, val, def) => {
+                        const el = document.getElementById(id);
+                        const range = document.getElementById(id + 'Range');
+                        const value = val || def;
+                        el.value = value;
+                        if(range) range.value = value;
+                    };
+
+                    setVal('minDeposit', l.minDeposit, 10);
+                    setVal('minWithdraw', l.minWithdraw, 100);
+                    setVal('minTransfer', l.minTransfer, 10);
+                }
+            } catch (e) { console.error(e); }
+        };
+
+        const saveSystemLimits = async (e) => {
+            e.preventDefault();
+            
+            const minDeposit = parseFloat(document.getElementById('minDeposit').value);
+            const minWithdraw = parseFloat(document.getElementById('minWithdraw').value);
+            const minTransfer = parseFloat(document.getElementById('minTransfer').value);
+
+            if (isNaN(minDeposit) || minDeposit < 1 || isNaN(minWithdraw) || minWithdraw < 1 || isNaN(minTransfer) || minTransfer < 1) {
+                showToast('সব লিমিট সঠিকভাবে পূরণ করুন (মিনিমাম ১)', 'error');
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                await setDoc(configCollection, {
+                    minDeposit: minDeposit,
+                    minWithdraw: minWithdraw,
+                    minTransfer: minTransfer,
+                    lastUpdated: new Date()
+                }, { merge: true });
+                
+                showToast('সিস্টেম লিমিট সফলভাবে সেভ হয়েছে!', 'success');
+            } catch (err) { 
+                console.error(err);
+                showToast('সেভ করতে সমস্যা হয়েছে', 'error');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('limits-form').addEventListener('submit', saveSystemLimits);
+            loadSystemLimits();
+        });
+    </script>
+</body>
+</html>

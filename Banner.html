@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banner Admin FF</title>
+    
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-color: #667eea;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            padding-top: 80px; 
+        }
+
+        /* Back Button Styling */
+        .top-nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 1000;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .btn-custom-back {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-custom-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        /* Main Card Styling */
+        .admin-card {
+            background: var(--card-bg);
+            border-radius: 0;
+            box-shadow: none;
+            border: none;
+            overflow: hidden;
+            margin-bottom: 0;
+            min-height: calc(100vh - 70px);
+        }
+
+        .card-header-custom {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .card-header-custom h2 {
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .card-header-custom p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .card-body-custom {
+            padding: 30px 20px;
+        }
+
+        /* Input & Delete Button Wrapper */
+        .input-group-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            z-index: 5;
+            font-size: 1rem;
+            pointer-events: none;
+        }
+
+        .btn-clear-url {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            cursor: pointer;
+            z-index: 5;
+            font-size: 1.1rem;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            display: none; 
+        }
+
+        .btn-clear-url:hover {
+            color: #ef4444; 
+            background-color: #fee2e2;
+        }
+
+        .input-group-wrapper.has-value .btn-clear-url {
+            display: block;
+        }
+
+        .form-control {
+            padding: 12px 40px 12px 45px; 
+            border-radius: 10px;
+            border: 2px solid #eef2f6;
+            background-color: #fcfcfc;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            background-color: #fff;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Submit Button */
+        .btn-update {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-update:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(118, 75, 162, 0.4);
+            color: white;
+        }
+
+        .btn-update:active {
+            transform: translateY(1px);
+        }
+
+        /* Status Alerts */
+        #statusMessage {
+            border-radius: 12px;
+            font-weight: 500;
+            display: none;
+            margin-top: 20px;
+            border: none;
+        }
+        
+        .alert-custom {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+            border-width: 0.15em;
+        }
+
+        /* --- Custom Modal Styling --- */
+        .modal-content {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .modal-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #eee;
+            padding: 15px 20px;
+        }
+        .modal-body {
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .modal-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .modal-title-custom {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .modal-text-custom {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        .modal-footer {
+            border-top: none;
+            padding: 20px;
+            background-color: #fff;
+        }
+        
+        /* Button Styling inside Modal */
+        .btn-modal-confirm {
+            background-color: #10b981; /* Green */
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%; /* ফুল উইথ যাতে বক্সের মধ্যে ভালো দেখায় */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-modal-confirm:hover {
+            background-color: #059669;
+            color: white;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+        }
+        .btn-modal-cancel {
+            background-color: #ef4444; /* Red */
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%; /* ফুল উইথ যাতে বক্সের মধ্যে ভালো দেখায় */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-modal-cancel:hover {
+            background-color: #dc2626;
+            color: white;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Back Button (Top Fixed) -->
+    <nav class="top-nav-bar">
+        <button class="btn btn-custom-back" onclick="window.location.href = 'admin.html';">
+            <i class="fa-solid fa-arrow-left"></i> Back to Admin
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid flex-grow-1 p-0">
+        <div class="row g-0 w-100"> 
+            <div class="col-12"> 
+                
+                <div class="admin-card">
+                    <div class="card-header-custom">
+                        <i class="fa-regular fa-images fa-2x mb-3"></i>
+                        <h2>Banner Manager</h2>
+                        <p>অ্যাপের হোম স্ক্রিনের জন্য ব্যানার লিংক আপডেট করুন</p>
+                    </div>
+
+                    <div class="card-body-custom">
+                        <div style="max-width: 1000px; margin: 0 auto;"> 
+                            <form id="bannerForm" onsubmit="event.preventDefault();">
+                                <div class="row g-4">
+                                    <!-- Banner 1 -->
+                                    <div class="col-md-6">
+                                        <label for="bannerUrl1" class="form-label">Banner 1 URL</label>
+                                        <div class="input-group-wrapper" id="wrap1">
+                                            <i class="fa-solid fa-link input-icon"></i>
+                                            <input type="url" class="form-control" id="bannerUrl1" placeholder="https://example.com/img1.jpg">
+                                            <button type="button" class="btn-clear-url" onclick="clearInput('bannerUrl1')">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- Banner 2 -->
+                                    <div class="col-md-6">
+                                        <label for="bannerUrl2" class="form-label">Banner 2 URL</label>
+                                        <div class="input-group-wrapper" id="wrap2">
+                                            <i class="fa-solid fa-link input-icon"></i>
+                                            <input type="url" class="form-control" id="bannerUrl2" placeholder="https://example.com/img2.jpg">
+                                            <button type="button" class="btn-clear-url" onclick="clearInput('bannerUrl2')">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- Banner 3 -->
+                                    <div class="col-md-6">
+                                        <label for="bannerUrl3" class="form-label">Banner 3 URL</label>
+                                        <div class="input-group-wrapper" id="wrap3">
+                                            <i class="fa-solid fa-link input-icon"></i>
+                                            <input type="url" class="form-control" id="bannerUrl3" placeholder="https://example.com/img3.jpg">
+                                            <button type="button" class="btn-clear-url" onclick="clearInput('bannerUrl3')">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- Banner 4 -->
+                                    <div class="col-md-6">
+                                        <label for="bannerUrl4" class="form-label">Banner 4 URL</label>
+                                        <div class="input-group-wrapper" id="wrap4">
+                                            <i class="fa-solid fa-link input-icon"></i>
+                                            <input type="url" class="form-control" id="bannerUrl4" placeholder="https://example.com/img4.jpg">
+                                            <button type="button" class="btn-clear-url" onclick="clearInput('bannerUrl4')">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- Banner 5 -->
+                                    <div class="col-md-12">
+                                        <label for="bannerUrl5" class="form-label">Banner 5 URL</label>
+                                        <div class="input-group-wrapper" id="wrap5">
+                                            <i class="fa-solid fa-link input-icon"></i>
+                                            <input type="url" class="form-control" id="bannerUrl5" placeholder="https://example.com/img5.jpg">
+                                            <button type="button" class="btn-clear-url" onclick="clearInput('bannerUrl5')">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-5">
+                                    <button type="button" id="triggerModalBtn" class="btn btn-update">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i> Update Banners
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div id="statusMessage"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Modal Structure -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmModalLabel">নিশ্চিতকরণ বার্তা</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <i class="fa-solid fa-circle-question modal-icon"></i>
+                    <h4 class="modal-title-custom">আপনি কি URL টা আপডেট করতে চান?</h4>
+                    <p class="modal-text-custom">
+                        আপনি কি ইউআরএল টা আপডেট করতে চান তাহলে কনফার্ম বাটনে ক্লিক করুন।<br>
+                        আর যদি আপলোড না করতে চান তাহলে ক্যানসেল বাটনে ক্লিক করুন।
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <!-- বাটন দুটি পাশাপাশি রাখার জন্য Bootstrap Grid (Row & Col) ব্যবহার করা হয়েছে -->
+                    <div class="row g-2 w-100">
+                        <div class="col-6">
+                            <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark"></i> Cancel
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button type="button" class="btn btn-modal-confirm" id="finalUpdateBtn">
+                                <i class="fa-solid fa-check"></i> Confirm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK v8 -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+  apiKey: "AIzaSyCggrzX876T9KCcr7WRMs53D3M0Mpo2X-M",
+  authDomain: "fir-23649.firebaseapp.com",
+  databaseURL: "https://fir-23649-default-rtdb.firebaseio.com",
+  projectId: "fir-23649",
+  storageBucket: "fir-23649.firebasestorage.app",
+  messagingSenderId: "629770611740",
+  appId: "1:629770611740:web:c8ff0e3bee8da0669283d9"
+};
+
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        
+        const database = firebase.database();
+        const bannersRef = database.ref('banners');
+
+        // Elements
+        const triggerModalBtn = document.getElementById('triggerModalBtn');
+        const finalUpdateBtn = document.getElementById('finalUpdateBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        
+        // Initialize Modal
+        const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+
+        // --- Delete Button Logic ---
+        function clearInput(inputId) {
+            const input = document.getElementById(inputId);
+            input.value = ''; 
+            input.focus(); 
+            checkInputValue(input); 
+        }
+
+        function checkInputValue(input) {
+            const wrapper = input.parentElement;
+            if (input.value.length > 0) {
+                wrapper.classList.add('has-value');
+            } else {
+                wrapper.classList.remove('has-value');
+            }
+        }
+
+        document.querySelectorAll('input[type="url"]').forEach(input => {
+            checkInputValue(input);
+            input.addEventListener('input', () => checkInputValue(input));
+        });
+
+        // --- Firebase & Modal Logic ---
+
+        function showStatus(message, type) {
+            statusMessage.style.display = 'block';
+            statusMessage.className = 'alert alert-custom'; 
+            
+            let icon = '';
+            let colorClass = '';
+
+            if (type === 'success') {
+                colorClass = 'alert-success';
+                icon = '<i class="fa-solid fa-circle-check"></i>';
+            } else if (type === 'error') {
+                colorClass = 'alert-danger';
+                icon = '<i class="fa-solid fa-circle-exclamation"></i>';
+            } else if (type === 'loading') {
+                colorClass = 'alert-primary';
+                icon = '<i class="fa-solid fa-circle-info"></i>';
+            }
+
+            statusMessage.classList.add(colorClass);
+            statusMessage.innerHTML = `${icon} <span>${message}</span>`;
+        }
+
+        // 1. Click Trigger -> Open Modal
+        triggerModalBtn.addEventListener('click', () => {
+            confirmModal.show();
+        });
+
+        // 2. Click Confirm -> Execute Update
+        finalUpdateBtn.addEventListener('click', async () => {
+            // বাটনের স্ট্যাটাস চেঞ্জ
+            triggerModalBtn.disabled = true;
+            triggerModalBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Updating...';
+            showStatus("ব্যানার আপডেট হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...", "loading");
+
+            const bannerUrls = [];
+
+            for (let i = 1; i <= 5; i++) {
+                const url = document.getElementById(`bannerUrl${i}`).value.trim();
+                bannerUrls.push(url);
+            }
+
+            try {
+                await bannersRef.set(bannerUrls);
+                showStatus("ব্যানারগুলো সফলভাবে আপডেট হয়েছে!", "success");
+                // সফল হলে মডাল বন্ধ করুন
+                confirmModal.hide();
+            } catch (error) {
+                console.error("Error updating banners:", error);
+                showStatus(`ত্রুটি হয়েছে: ${error.message}`, "error");
+                // এরর হলেও মডাল বন্ধ করে দিন যাতে ইউজার এরর দেখতে পায়
+                confirmModal.hide();
+            } finally {
+                // বাটন রিসেট
+                triggerModalBtn.disabled = false;
+                triggerModalBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Update Banners';
+            }
+        });
+
+        // Load Banners on Start
+        window.addEventListener('load', () => {
+            bannersRef.once('value', (snapshot) => {
+                const currentBanners = snapshot.val();
+                if (currentBanners && Array.isArray(currentBanners)) {
+                    currentBanners.forEach((url, index) => {
+                        if (index < 5) { 
+                            const input = document.getElementById(`bannerUrl${index + 1}`);
+                            if (input) {
+                                input.value = url;
+                                checkInputValue(input); 
+                            }
+                        }
+                    });
+                }
+            }).catch(error => {
+                console.error("Error loading banners:", error);
+            });
+        });
+
+    </script>
+</body>
+</html>

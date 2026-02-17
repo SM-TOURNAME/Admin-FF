@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - FF</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ================= MODERN VARIABLES & RESET ================= */
+        :root {
+            --primary: #4F46E5; /* Indigo */
+            --primary-hover: #4338ca;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #0ea5e9;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --white: #ffffff;
+            
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+            
+            --radius: 12px;
+            --radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* Light Gray Background */
+            color: var(--dark);
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ================= MOBILE HEADER (Modernized) ================= */
+        .mobile-header {
+            display: none;
+            width: 100%;
+            background-color: var(--white);
+            color: var(--dark);
+            padding: 0 20px;
+            box-shadow: var(--shadow-md);
+            align-items: center;
+            gap: 15px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1001;
+            box-sizing: border-box;
+            height: var(--header-height);
+            justify-content: space-between;
+        }
+        
+        .mobile-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .hamburger-btn {
+            background: #f1f5f9;
+            border: none;
+            color: var(--dark);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .hamburger-btn:hover { background: #e2e8f0; }
+
+        /* ================= SIDEBAR (Glass & Clean) ================= */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--white);
+            color: var(--dark);
+            padding: 24px 0;
+            box-shadow: var(--shadow-md);
+            flex-shrink: 0;
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+            z-index: 1000;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 24px;
+        }
+
+        .sidebar-header h3 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .sidebar-header h3 .fa-gamepad {
+            color: var(--primary);
+            font-size: 1.6rem;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 0 16px;
+            flex-grow: 1;
+        }
+
+        .sidebar-nav .nav-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--secondary);
+            cursor: pointer;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .sidebar-nav .nav-btn:hover:not(.active) {
+            background-color: #f8fafc;
+            color: var(--primary);
+            transform: translateX(4px);
+        }
+        
+        .sidebar-nav .nav-btn.active {
+            background-color: #eef2ff; /* Very Light Indigo */
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.1);
+            font-weight: 700;
+        }
+        
+        .sidebar-nav .nav-btn .fa-solid {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Logout Button Styling */
+        .nav-btn-logout {
+            color: var(--danger) !important;
+            background-color: #fef2f2 !important;
+        }
+        .nav-btn-logout:hover {
+            background-color: #fee2e2 !important;
+            color: #dc2626 !important;
+        }
+
+        .main-nav { display: none; }
+
+        /* ================= MAIN CONTENT AREA ================= */
+        .content-area {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Custom Scrollbar */
+        .content-area::-webkit-scrollbar, .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .content-area::-webkit-scrollbar-track, .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .content-area::-webkit-scrollbar-thumb, .sidebar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-bottom: 50px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-weight: 900;
+            font-size: 2rem;
+            letter-spacing: -0.5px;
+        }
+
+        h2 { 
+            color: var(--dark); 
+            margin-top: 40px; 
+            margin-bottom: 20px; 
+            font-weight: 800; 
+            font-size: 1.5rem; 
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        h2 i { color: var(--primary); }
+
+        /* ================= CARDS & COMPONENTS ================= */
+        .admin-card {
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid #e2e8f0;
+            margin-top: 20px;
+            transition: var(--transition);
+        }
+        .admin-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+        .card-title { 
+            margin: 0; 
+            font-size: 1.3rem; 
+            color: var(--dark); 
+            font-weight: 700;
+        }
+
+        /* ================= FORMS ================= */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 600; 
+            color: var(--secondary); 
+            font-size: 0.9rem; 
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group input[type="url"],
+        .form-group input[type="datetime-local"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: var(--dark);
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus, 
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            background-color: var(--white);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            outline: none;
+        }
+
+        /* ================= BUTTONS ================= */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transition);
+            margin-right: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .btn-primary { 
+            background: linear-gradient(135deg, var(--primary), #6366f1); 
+            color: white; 
+        }
+        .btn-primary:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); 
+        }
+        
+        .btn-secondary { 
+            background-color: #e2e8f0; 
+            color: var(--dark); 
+        }
+        .btn-secondary:hover { 
+            background-color: #cbd5e1; 
+            transform: translateY(-2px); 
+        }
+        
+        .btn-danger { 
+            background-color: #fee2e2; 
+            color: var(--danger); 
+        }
+        .btn-danger:hover { 
+            background-color: #fecaca; 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); 
+        }
+        
+        .btn-success { 
+            background-color: #d1fae5; 
+            color: var(--success); 
+        }
+        .btn-success:hover { 
+            background-color: #a7f3d0; 
+            transform: translateY(-2px); 
+        }
+        
+        .btn-warning { 
+            background-color: #fef3c7; 
+            color: #d97706; 
+        }
+        .btn-warning:hover { 
+            background-color: #fde68a; 
+            transform: translateY(-2px); 
+        }
+
+        .btn-info { 
+            background-color: #e0f2fe; 
+            color: var(--info); 
+        }
+        .btn-info:hover { 
+            background-color: #bae6fd; 
+            transform: translateY(-2px); 
+        }
+
+        .btn-sm { 
+            padding: 6px 12px; 
+            font-size: 0.8rem; 
+            border-radius: 8px; 
+            box-shadow: none;
+        }
+
+        /* ================= TABLES ================= */
+        .table-responsive { 
+            overflow-x: auto; 
+            margin-top: 10px; 
+            background-color: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px solid #e2e8f0;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: transparent;
+        }
+        
+        .data-table th, .data-table td {
+            padding: 16px 20px;
+            text-align: left;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            color: #475569;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .data-table th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: var(--secondary);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .data-table tbody tr:hover { 
+            background-color: #f8fafc;
+        }
+        
+        .data-table img { 
+            border-radius: 8px; 
+            object-fit: cover; 
+        }
+
+        /* ================= BADGES ================= */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+        .badge-pending { background-color: #fef3c7; color: #d97706; }
+        .badge-active { background-color: #d1fae5; color: #059669; }
+        .badge-blocked { background-color: #fee2e2; color: #dc2626; }
+        .badge-info { background-color: #e0f2fe; color: #0284c7; }
+        .badge-success { background-color: #d1fae5; color: #059669; }
+
+        /* ================= DASHBOARD COMPONENTS ================= */
+        .dashboard-shortcuts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+            gap: 15px;
+            margin-bottom: 30px; 
+            margin-top: 20px; 
+        }
+
+        .dashboard-shortcuts .btn {
+            width: 100%;
+            justify-content: center;
+            padding: 16px;
+            font-size: 1rem; 
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .dashboard-shortcuts .btn .fa-solid { font-size: 1.3em; }
+
+        .dashboard-info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 20px;
+            margin-top: 30px; 
+        }
+        
+        .info-card {
+            background-color: var(--white); 
+            border: 1px solid #e2e8f0; 
+            padding: 30px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            border-left: 5px solid var(--primary);
+            transition: var(--transition);
+        }
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        .info-card .card-icon {
+            font-size: 2.5rem; 
+            color: var(--primary);
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+        .info-card h3 {
+            margin: 0 0 10px;
+            font-size: 1.1rem; 
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        .info-card p {
+            font-size: 2.5rem; 
+            font-weight: 800;
+            color: var(--dark); 
+            margin: 0;
+        }
+
+        /* ================= UTILS ================= */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 1002;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .overlay.active { display: block; opacity: 1; }
+
+        .status-message {
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            text-align: center;
+            display: none; 
+            animation: fadeIn 0.3s ease-out;
+            border: 1px solid transparent;
+        }
+        .status-success { background-color: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+        .status-error { background-color: #fee2e2; color: #991b1b; border-color: #fecaca; }
+        .status-info { background-color: #e0f2fe; color: #075985; border-color: #bae6fd; }
+
+        #admin-toast {
+            visibility: hidden;
+            min-width: 300px;
+            background-color: var(--dark);
+            color: #fff;
+            text-align: center;
+            border-radius: 50px;
+            padding: 16px;
+            position: fixed;
+            z-index: 2000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 0.95rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+            box-shadow: var(--shadow-lg);
+        }
+        #admin-toast.show { visibility: visible; opacity: 1; }
+        #admin-toast.status-success { background-color: var(--success); }
+        #admin-toast.status-error { background-color: var(--danger); }
+        #admin-toast.status-info { background-color: var(--info); }
+
+        /* Layouts */
+        .card-list { 
+            margin-top: 20px; 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px; 
+        }
+        .card-item { 
+            background-color: var(--white); 
+            padding: 20px; 
+            border-radius: var(--radius); 
+            box-shadow: var(--shadow-sm);
+            border: 1px solid #e2e8f0; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            transition: var(--transition);
+        }
+        .card-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+        .card-item img.card-icon { 
+            width: 60px; 
+            height: 60px; 
+            border-radius: 12px; 
+            object-fit: cover; 
+            border: 2px solid #e2e8f0; 
+            flex-shrink: 0; 
+        }
+        .card-item img.card-banner { 
+            width: 100px;
+            height: 50px;
+            object-fit: cover; 
+            border-radius: 8px;
+            flex-shrink: 0; 
+        }
+        .card-info { flex-grow: 1; }
+        .card-info h3 { margin: 0 0 5px; color: var(--dark); font-size: 1.1rem; font-weight: 700; }
+        .card-info p { margin: 0; color: var(--secondary); font-size: 0.85rem; }
+
+        /* Current Images Preview */
+        .current-images { 
+            margin-top: 15px; 
+            display: flex; 
+            gap: 15px; 
+            align-items: center; 
+            background-color: #f8fafc;
+            padding: 15px;
+            border-radius: var(--radius);
+            border: 1px dashed #cbd5e1;
+        }
+        .current-images div { text-align: center; }
+        .current-images img { 
+            max-width: 100px; 
+            max-height: 100px; 
+            border-radius: 8px; 
+            border: 1px solid #e2e8f0; 
+            padding: 4px; 
+            background-color: white;
+            object-fit: contain;
+            box-shadow: var(--shadow-sm);
+        }
+        .current-images p { font-size: 0.75rem; color: var(--secondary); margin-top: 5px; font-weight: 600; }
+
+        /* Result Management inputs */
+        #joined-players-results-table .player-rank-select,
+        #joined-players-results-table .player-kills-input { 
+            padding: 8px 10px;
+            border-radius: 8px; 
+            border: 1px solid #cbd5e1; 
+            font-size: 0.9rem;
+            background-color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+        }
+        #joined-players-results-table .player-kills-input { 
+            width: 80px;
+        }
+        #joined-players-results-table .player-winnings { 
+            font-weight: 800;
+            color: var(--success); 
+            font-size: 1.1rem;
+        }
+
+        /* Notification History */
+        .notif-history-item {
+            background-color: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+        }
+        .notif-history-item h4 { margin: 0 0 5px; color: var(--dark); font-size: 1rem; font-weight: 700; }
+        .notif-history-item p { margin: 0; color: var(--secondary); font-size: 0.9rem; white-space: pre-wrap; }
+        .notif-history-item small { color: #94a3b8; font-size: 0.75rem; margin-top: 5px; display: block; }
+
+        /* Help & Rules Styles */
+        .help-rules-container { display: flex; flex-direction: column; gap: 25px; }
+        .settings-section { background: #ffffff; border-radius: 16px; box-shadow: var(--shadow-sm); overflow: hidden; border: 1px solid #e2e8f0; }
+        .section-header { padding: 20px 25px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #f1f5f9; }
+        .section-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: white; flex-shrink: 0; }
+        .whatsapp-theme .section-icon { background: linear-gradient(135deg, #25D366, #128C7E); }
+        .rules-theme .section-icon { background: linear-gradient(135deg, #FF6B6B, #EE5253); }
+        .section-title h3 { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--dark); }
+        .section-title p { margin: 4px 0 0 0; font-size: 0.8rem; color: var(--secondary); }
+        .section-body { padding: 25px; }
+        .preview-box { background: #f8fafc; border: 1px dashed #cbd5e0; border-radius: 10px; padding: 20px; margin-top: 20px; }
+        .preview-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--secondary); margin-bottom: 10px; display: block; font-weight: 600; }
+        .preview-content { color: var(--dark); font-size: 0.9rem; line-height: 1.6; word-break: break-word; }
+        .whatsapp-theme .preview-content a { color: #128C7E; font-weight: 600; }
+
+        /* ================= MOBILE RESPONSIVENESS ================= */
+        @media (max-width: 768px) {
+            body { flex-direction: column; padding-top: var(--header-height); }
+            body.sidebar-open { overflow: hidden; }
+            .mobile-header { display: flex; }
+            h1 { display: none; }
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 280px;
+                height: 100%;
+                z-index: 1003;
+                transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                padding-top: 20px;
+                box-shadow: 20px 0 50px rgba(0,0,0,0.1);
+            }
+            .sidebar.active { left: 0; }
+            .content-area {
+                width: 100%;
+                padding: 20px;
+                height: auto;
+                overflow-y: auto;
+                min-height: calc(100vh - var(--header-height) - 20px);
+            }
+            .container { padding: 0; min-height: auto; box-shadow: none; }
+            
+            .card-list { grid-template-columns: 1fr; gap: 15px; }
+            .card-item { flex-direction: column; text-align: center; }
+            .card-actions { width: 100%; justify-content: center; gap: 10px; flex-wrap: wrap; }
+            .card-actions .btn { flex-grow: 1; }
+            
+            .form-group { margin-bottom: 15px; }
+            .data-table th, .data-table td { padding: 12px 10px; font-size: 0.8rem; }
+            .data-table .actions { flex-direction: column; gap: 5px; align-items: flex-start; }
+            .data-table .actions .btn { width: 100%; font-size: 0.75rem; padding: 8px; }
+            
+            .section-header { padding: 15px 20px; }
+            .section-body { padding: 15px 20px; }
+            .section-icon { width: 36px; height: 36px; }
+        }
+
+        /* Tab Visibility */
+        .view-section { display: none; animation: fadeInUp 0.4s; }
+        .view-section.active { display: block; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+        <button id="sidebar-toggle" class="hamburger-btn">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="mobile-brand">
+            <i class="fa-solid fa-gamepad"></i> LN Admin
+        </div>
+        <div class="user-avatar">
+             <!-- Placeholder for user icon if needed on mobile header -->
+        </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fa-solid fa-gamepad"></i> LN Admin</h3>
+            <div id="welcome-msg" style="margin-top: 10px; font-size: 0.9rem; color: var(--secondary);"></div>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="nav-btn active" onclick="appAdmin.switchMainTab('dashboard')"><i class="fa-solid fa-home"></i> Dashboard</button>
+            <button class="nav-btn" onclick="appAdmin.switchMainTab('matches')"><i class="fa-solid fa-trophy"></i> Matches & CMS</button>
+            <button class="nav-btn" onclick="appAdmin.switchMainTab('app-config')"><i class="fa-solid fa-gear"></i> App Config</button>
+            <button class="nav-btn" onclick="appAdmin.switchMainTab('system-manage')"><i class="fa-solid fa-sliders"></i> Manage System</button>
+            <button class="nav-btn" onclick="appAdmin.switchMainTab('user-app-texts')"><i class="fa-solid fa-file-invoice"></i> User App Texts</button>
+            <button class="nav-btn" onclick="appAdmin.switchMainTab('help-rules')"><i class="fa-solid fa-circle-info"></i> Help & Rules</button>
+            <button class="nav-btn" onclick="appAdmin.switchMainTab('broadcast')"><i class="fa-solid fa-bullhorn"></i> Broadcast</button>
+            <button class="nav-btn" onclick="appAdmin.switchMainTab('users')"><i class="fa-solid fa-users"></i> User List</button> 
+            <button class="nav-btn" onclick="window.location.href = 'Wallet_Admin.html';"><i class="fa-solid fa-wallet"></i> Wallet</button>
+            <button class="nav-btn" onclick="window.location.href = 'Banner.html';"><i class="fa-solid fa-image"></i> Banner</button>
+            
+            <!-- LOGOUT BUTTON -->
+            <button class="nav-btn nav-btn-logout" onclick="appAdmin.logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </nav>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="content-area">
+        <div class="container">
+            <h1><i class="fa-solid fa-gamepad"></i> RRR Esports Admin Suite</h1>
+            
+            <nav class="main-nav"></nav>
+
+            <div id="admin-toast" class="status-message"></div>
+
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-dashboard" class="view-section active">
+                <h2><i class="fa-solid fa-chart-line"></i> Admin Dashboard</h2>
+                <section class="dashboard-shortcuts">
+                    <button class="btn btn-primary" onclick="appAdmin.switchMainTab('matches');"><i class="fa-solid fa-plus-circle"></i> Add New Match</button>
+                    <button class="btn btn-success" onclick="appAdmin.switchMainTab('matches');"><i class="fa-solid fa-folder-plus"></i> Add New Category</button>
+                    <button class="btn btn-warning" onclick="appAdmin.switchMainTab('broadcast');"><i class="fa-solid fa-bullhorn"></i> Send Broadcast</button>
+                    <button class="btn btn-info" onclick="appAdmin.switchMainTab('users');"><i class="fa-solid fa-users-cog"></i> Manage Users</button>
+                    <button class="btn btn-secondary" onclick="window.location.href = 'Wallet_Admin.html';"><i class="fa-solid fa-wallet"></i> Wallet</button>
+                </section>
+                <section class="dashboard-info-cards">
+                    <div class="info-card">
+                        <i class="fa-solid fa-users card-icon"></i>
+                        <h3>Total Registered Users</h3>
+                        <p id="total-users-count">...</p>
+                    </div>
+                    <div class="info-card">
+                        <i class="fa-solid fa-trophy card-icon"></i>
+                        <h3>Total Matches Created</h3>
+                        <p id="total-matches-count">...</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- VIEW: MATCHES & CMS MANAGEMENT -->
+            <div id="view-matches" class="view-section">
+                 <!-- CATEGORIES -->
+                 <section id="category-form-section" class="admin-card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-puzzle-piece"></i> Manage Free Fire Categories</h2>
+                    </div>
+                    <div id="status-message" class="status-message"></div>
+                    <form id="category-form">
+                        <input type="hidden" id="cardId">
+                        <div class="form-group">
+                            <label for="cardName">Card Name:</label>
+                            <input type="text" id="cardName" placeholder="e.g., FREE MATCH" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="matchesCount">Matches Found (Number):</label>
+                            <input type="number" id="matchesCount" placeholder="e.g., 1, 29, 46" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="bgImgUrl">Background Image URL:</label>
+                            <input type="url" id="bgImgUrl" placeholder="https://i.ibb.co/pLg482f/free-match-bg.webp" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="iconImgUrl">Icon Image URL:</label>
+                            <input type="url" id="iconImgUrl" placeholder="https://i.ibb.co/L5w2D7k/rrresports-logo.png" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="displayOrder">Display Order (Number):</label>
+                            <input type="number" id="displayOrder" placeholder="1, 2, 3" value="0" required min="0">
+                        </div>
+                        <div id="current-images-preview" class="current-images" style="display:none;"></div>
+                        <div class="button-group">
+                            <button type="submit" class="btn btn-primary" id="addUpdateBtn"><i class="fa-solid fa-plus"></i> Add Card</button>
+                            <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display:none;"><i class="fa-solid fa-times"></i> Cancel Edit</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section id="existing-categories-section" class="admin-card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-list-check"></i> Existing Categories</h2>
+                    </div>
+                    <div id="category-list" class="card-list">Loading categories...</div>
+                </section>
+
+                <!-- MATCHES -->
+                <section id="match-form-section" class="admin-card" style="margin-top: 40px;">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-crosshairs"></i> Manage Matches</h2>
+                    </div>
+                    <div id="match-status-message" class="status-message"></div>
+                    <form id="match-form">
+                        <input type="hidden" id="matchId">
+                        <div class="form-group">
+                            <label for="matchTitle">Match Title:</label>
+                            <input type="text" id="matchTitle" placeholder="e.g., FREE MATCH SQUAD" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="matchCategory">Category:</label>
+                            <select id="matchCategory" required><option value="">Select a Category</option></select>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div class="form-group">
+                                <label for="entryFee">Entry Fee:</label>
+                                <input type="number" id="entryFee" placeholder="e.g., 10" required min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="winPrize">1st Place Prize:</label>
+                                <input type="number" id="winPrize" placeholder="e.g., 50" required min="0">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div class="form-group">
+                                <label for="secondPrize">2nd Place Prize:</label>
+                                <input type="number" id="secondPrize" placeholder="e.g., 20" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="thirdPrize">3rd Place Prize:</label>
+                                <input type="number" id="thirdPrize" placeholder="e.g., 10" min="0">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div class="form-group">
+                                <label for="perKill">Per Kill Prize:</label>
+                                <input type="number" id="perKill" placeholder="e.g., 5" required min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="totalPlayers">Total Players:</label>
+                                <input type="number" id="totalPlayers" placeholder="e.g., 48" required min="1">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                            <div class="form-group">
+                                <label for="matchType">Match Type:</label>
+                                <select id="matchType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Solo">Solo</option>
+                                    <option value="Duo">Duo</option>
+                                    <option value="Squad">Squad</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="matchMap">Map:</label>
+                                <select id="matchMap" required>
+                                    <option value="">Select Map</option>
+                                    <option value="Bermuda">Bermuda</option>
+                                    <option value="Purgatory">Purgatory</option>
+                                    <option value="Kalahari">Kalahari</option>
+                                    <option value="Alpine">Alpine</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="startTime">Start Time:</label>
+                                <input type="datetime-local" id="startTime" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="matchImgUrl">Match Image URL:</label>
+                            <input type="url" id="matchImgUrl" placeholder="https://i.ibb.co/your-match-image.webp" required>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div class="form-group">
+                                <label for="roomId">Room ID (Optional):</label>
+                                <input type="text" id="roomId" placeholder="e.g., 12345678">
+                            </div>
+                            <div class="form-group">
+                                <label for="roomPass">Room Password (Optional):</label>
+                                <input type="text" id="roomPass" placeholder="e.g., RRRpassword">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="matchStatus">Status:</label>
+                            <select id="matchStatus" required>
+                                <option value="upcoming">Upcoming</option>
+                                <option value="live">Live</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div id="current-match-image-preview" class="current-images" style="display:none;"></div>
+                        <div class="button-group">
+                            <button type="submit" class="btn btn-primary" id="addUpdateMatchBtn"><i class="fa-solid fa-plus"></i> Add Match</button>
+                            <button type="button" class="btn btn-secondary" id="cancelMatchEditBtn" style="display:none;"><i class="fa-solid fa-times"></i> Cancel Edit</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section id="existing-matches-section" class="admin-card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-list-ul"></i> Existing Matches</h2>
+                    </div>
+                    <div id="match-list" class="table-responsive">Loading matches...</div>
+                </section>
+
+                <!-- MATCH RESULTS -->
+                <section id="match-results-section" class="admin-card" style="margin-top: 40px;">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-trophy"></i> Manage Match Results</h2>
+                    </div>
+                    <div id="results-status-message" class="status-message"></div>
+                    <div class="form-group">
+                        <label for="selectMatchForResults">Select Match:</label>
+                        <select id="selectMatchForResults" class="form-control"><option value="">Select a Match</option></select>
+                    </div>
+                    <div id="selectedMatchDetails" class="admin-card" style="margin-top: 15px; padding: 20px; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; display: none;">
+                        <div style="margin-bottom: 10px;">
+                            <strong style="color:var(--dark)">Title:</strong> <span id="resultsMatchTitle" style="color:var(--primary)"></span>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong style="color:var(--secondary)">Entry Fee:</strong> <span id="resultsEntryFee" style="font-weight:700"></span>৳ | 
+                            <strong style="color:var(--secondary)">1st Prize:</strong> <span id="resultsWinPrize" style="font-weight:700"></span>৳
+                        </div>
+                        <div class="form-group" style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <label for="resultsPerKillRate" style="margin:0; font-weight:700;">Per Kill Rate:</label>
+                            <input type="number" id="resultsPerKillRate" value="0" step="0.01" style="width: 120px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9rem;" min="0">
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-success" onclick="appAdmin.finalizeMatchStatus('completed')"><i class="fa-solid fa-flag-checkered"></i> Mark as Completed</button>
+                            <button type="button" class="btn btn-warning" onclick="appAdmin.finalizeMatchStatus('live')"><i class="fa-solid fa-fire"></i> Mark as Live</button>
+                        </div>
+                    </div>
+                    <div id="joined-players-results-table" class="table-responsive" style="margin-top: 20px; display: none;"></div>
+                    <div id="global-results-actions" class="button-group" style="margin-top: 20px; text-align: right; display: none;">
+                        <button type="button" class="btn btn-success" onclick="appAdmin.updateAllMatchResults()"><i class="fa-solid fa-floppy-disk"></i> Save All Results</button>
+                    </div>
+                </section>
+            </div>
+
+        </div>
+    </div>
+    
+    <!-- Firebase SDK & LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, query, orderBy, limit, increment, getDoc, writeBatch, addDoc, where } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsMkTVvmXhRcLxnYDw-lMC7cx-5XeOClA",
+            authDomain: "free-fire-tournament-4df88.firebaseapp.com",
+            databaseURL: "https://free-fire-tournament-4df88-default-rtdb.firebaseio.com",
+            projectId: "free-fire-tournament-4df88",
+            storageBucket: "free-fire-tournament-4df88.firebasestorage.app",
+            messagingSenderId: "478419003174",
+            appId: "1:478419003174:web:c6f9c523ff8fdf95b0c3e7"
+        };
+
+        const appInstance = initializeApp(firebaseConfig);
+        const dbService = getFirestore(appInstance);
+        
+        const categoriesCollection = collection(dbService, "categories");
+        const matchesCollection = collection(dbService, "matches");
+        const usersCollection = collection(dbService, "users");
+        const notificationsCollection = collection(dbService, "notifications");
+        const configCollection = collection(dbService, "config"); 
+
+        let editingCardId = null;
+        let editingMatchId = null;
+        let allCategories = []; 
+        let allMatches = []; 
+
+        // CHECK AUTHENTICATION ON LOAD
+        const currentUser = localStorage.getItem('adminId');
+        const currentUserName = localStorage.getItem('adminName');
+        
+        if (!currentUser) {
+            // Redirect to login if not authenticated
+            window.location.href = 'index.html';
+        } else {
+            // Show welcome message
+            const welcomeEl = document.getElementById('welcome-msg');
+            if(welcomeEl) welcomeEl.textContent = `Welcome, ${currentUserName}`;
+        }
+
+        window.appAdmin = { 
+            currentMatchForResults: null,
+            
+            logout: () => {
+                if(confirm('Are you sure you want to logout?')) {
+                    localStorage.removeItem('adminId');
+                    localStorage.removeItem('adminName');
+                    window.location.href = 'index.html';
+                }
+            },
+            
+            switchMainTab: (tabName) => {
+                // --- REDIRECTION FOR SEPARATE PAGES ---
+                if (tabName === 'app-config') {
+                    window.location.href = 'app_config.html'; 
+                    return; 
+                }
+                if (tabName === 'system-manage') {
+                    window.location.href = 'manage_system.html'; 
+                    return; 
+                }
+                if (tabName === 'user-app-texts') {
+                    window.location.href = 'user_app_texts.html'; 
+                    return; 
+                }
+                if (tabName === 'help-rules') {
+                    window.location.href = 'help_rules.html'; 
+                    return; 
+                }
+                if (tabName === 'broadcast') {
+                    window.location.href = 'broadcast.html'; 
+                    return; 
+                }
+                if (tabName === 'users') {
+                    window.location.href = 'user_list.html'; 
+                    return; 
+                }
+                // --- END REDIRECTION ---
+
+                document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.sidebar-nav .nav-btn').forEach(el => el.classList.remove('active')); 
+                
+                const targetView = document.getElementById(`view-${tabName}`);
+                if (targetView) targetView.classList.add('active');
+                
+                const currentActiveButton = document.querySelector(`.sidebar-nav .nav-btn[onclick*="('${tabName}')"]`);
+                if(currentActiveButton) currentActiveButton.classList.add('active');
+
+                if (window.innerWidth <= 768 && document.getElementById('sidebar').classList.contains('active')) {
+                    appAdmin.toggleSidebar(); 
+                }
+
+                if (tabName === 'dashboard') {
+                    appAdmin.fetchDashboardData();
+                } 
+            },
+
+            toggleSidebar: () => {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('overlay');
+                
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+                document.body.classList.toggle('sidebar-open', sidebar.classList.contains('active'));
+            },
+
+            adminToast: (message, type = 'info') => {
+                const toast = document.getElementById('admin-toast');
+                toast.textContent = message;
+                toast.className = `status-message show status-${type}`; 
+                setTimeout(() => toast.classList.remove('show', 'status-success', 'status-error', 'status-info'), 3000);
+            },
+            showStatusMessage: (message, type = 'info', targetId) => {
+                const el = document.getElementById(targetId);
+                el.textContent = message;
+                el.className = `status-message status-${type}`;
+                el.style.display = 'block';
+                setTimeout(() => el.style.display = 'none', 5000);
+            },
+
+            fetchDashboardData: async () => {
+                const totalUsersElement = document.getElementById('total-users-count');
+                const totalMatchesElement = document.getElementById('total-matches-count');
+
+                totalUsersElement.textContent = 'Loading...';
+                totalMatchesElement.textContent = 'Loading...';
+
+                try {
+                    const usersSnapshot = await getDocs(usersCollection);
+                    totalUsersElement.textContent = usersSnapshot.size;
+
+                    const matchesSnapshot = await getDocs(matchesCollection);
+                    totalMatchesElement.textContent = matchesSnapshot.size;
+
+                } catch (e) {
+                    console.error("Error fetching dashboard data:", e);
+                    totalUsersElement.textContent = 'Error';
+                    totalMatchesElement.textContent = 'Error';
+                    appAdmin.adminToast('Error loading dashboard data', 'error');
+                }
+            },
+            
+            // --- CATEGORIES ---
+            renderCategories: async () => {
+                const list = document.getElementById('category-list');
+                list.innerHTML = '<p style="text-align:center">Loading...</p>';
+                try {
+                    const q = query(categoriesCollection, orderBy("order", "asc"));
+                    const snapshot = await getDocs(q);
+                    if (snapshot.empty) { list.innerHTML = '<p style="text-align:center">No categories found.</p>'; return; }
+                    
+                    list.innerHTML = '';
+                    snapshot.forEach(d => {
+                        const c = { id: d.id, ...d.data() };
+                        list.innerHTML += `
+                            <div class="card-item">
+                                <img src="${c.iconImg || 'https://via.placeholder.com/50'}" class="card-icon">
+                                <img src="${c.bgImg || 'https://via.placeholder.com/100x50'}" class="card-banner">
+                                <div class="card-info">
+                                    <h3>${c.name}</h3>
+                                    <p>Matches: ${c.count} | Order: ${c.order}</p>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="btn btn-warning btn-sm" onclick="appAdmin.editCategory('${c.id}')"><i class="fa-solid fa-pen"></i></button>
+                                    <button class="btn btn-danger btn-sm" onclick="appAdmin.deleteCategory('${c.id}')"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>`;
+                    });
+                } catch (e) { 
+                    console.error("Error rendering categories:", e); 
+                    list.innerHTML = '<p style="text-align:center; color:red;">Error loading categories.</p>'; 
+                    appAdmin.adminToast('Error loading categories.', 'error');
+                }
+            },
+            clearCategoryForm: () => {
+                document.getElementById('category-form').reset();
+                editingCardId = null;
+                document.getElementById('addUpdateBtn').innerHTML = '<i class="fa-solid fa-plus"></i> Add Card';
+                document.getElementById('addUpdateBtn').className = 'btn btn-primary';
+                document.getElementById('cancelEditBtn').style.display = 'none';
+                document.getElementById('current-images-preview').style.display = 'none';
+            },
+            editCategory: async (id) => {
+                try {
+                    const snap = await getDoc(doc(categoriesCollection, id));
+                    if (snap.exists()) {
+                        const d = snap.data();
+                        editingCardId = id;
+                        document.getElementById('cardName').value = d.name;
+                        document.getElementById('matchesCount').value = d.count;
+                        document.getElementById('bgImgUrl').value = d.bgImg;
+                        document.getElementById('iconImgUrl').value = d.iconImg;
+                        document.getElementById('displayOrder').value = d.order;
+                        
+                        document.getElementById('addUpdateBtn').innerHTML = '<i class="fa-solid fa-sync-alt"></i> Update Card';
+                        document.getElementById('addUpdateBtn').className = 'btn btn-success';
+                        document.getElementById('cancelEditBtn').style.display = 'inline-block';
+
+                        const prev = document.getElementById('current-images-preview');
+                        prev.style.display = 'flex';
+                        prev.innerHTML = `<div><p>Icon</p><img src="${d.iconImg}" alt="Icon"></div><div><p>Banner</p><img src="${d.bgImg}" alt="Banner"></div>`;
+                    } else {
+                        appAdmin.adminToast('Category not found for edit.', 'error');
+                    }
+                } catch(e) { 
+                    console.error("Error editing category:", e); 
+                    appAdmin.adminToast('Error loading category for edit.', 'error');
+                }
+            },
+            deleteCategory: async (id) => {
+                if(!confirm('Are you sure you want to delete this category? This action is irreversible.')) return;
+                try {
+                    await deleteDoc(doc(categoriesCollection, id));
+                    appAdmin.adminToast('Category deleted', 'success');
+                    appAdmin.renderCategories();
+                    appAdmin.populateCategoryDropdown();
+                    appAdmin.fetchDashboardData(); 
+                } catch(e) { 
+                    console.error("Error deleting category:", e); 
+                    appAdmin.adminToast('Error deleting category: ' + e.message, 'error');
+                }
+            },
+
+            // --- MATCHES ---
+            populateCategoryDropdown: async () => {
+                const sel = document.getElementById('matchCategory');
+                sel.innerHTML = '<option value="">Select Category</option>';
+                allCategories = [];
+                try {
+                    const q = query(categoriesCollection, orderBy("name"));
+                    const snap = await getDocs(q);
+                    snap.forEach(d => {
+                        const c = { id: d.id, ...d.data() };
+                        allCategories.push(c);
+                        sel.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                    });
+                } catch(e) { 
+                    console.error("Error populating category dropdown:", e); 
+                    appAdmin.adminToast('Error loading categories for dropdown.', 'error');
+                }
+            },
+            renderMatchesAdmin: async () => {
+                const list = document.getElementById('match-list');
+                list.innerHTML = 'Loading...';
+                try {
+                    const q = query(matchesCollection, orderBy("startTime", "desc"));
+                    const snap = await getDocs(q);
+                    if(snap.empty) { list.innerHTML = '<p style="text-align:center">No matches.</p>'; return; }
+                    
+                    let html = `<table class="data-table"><thead><tr>
+                        <th>Img</th><th>Title</th><th>Fee</th><th>Prize</th><th>Status</th><th>Time</th><th>Actions</th>
+                    </tr></thead><tbody>`;
+                    
+                    snap.forEach(d => {
+                        const m = { id: d.id, ...d.data() };
+                        const time = m.startTime ? (m.startTime.toDate ? m.startTime.toDate().toLocaleString() : m.startTime) : 'N/A';
+                        const catName = allCategories.find(c => c.id === m.categoryId)?.name || 'N/A';
+                        
+                        let statusClass = 'badge-pending'; 
+                        if (m.status === 'live') statusClass = 'badge-info';
+                        else if (m.status === 'completed') statusClass = 'badge-success';
+                        else if (m.status === 'cancelled') statusClass = 'badge-blocked';
+
+
+                        html += `<tr>
+                            <td><img src="${m.img || 'https://via.placeholder.com/40x20'}" alt="Match Image" style="width:40px;height:20px"></td>
+                            <td>${m.title}<br><small style="color:#888;">${catName}</small></td>
+                            <td>${m.fee}</td>
+                            <td>${m.prize}</td>
+                            <td><span class="badge ${statusClass}">${m.status}</span></td>
+                            <td>${time}</td>
+                            <td class="actions">
+                                <button class="btn btn-warning btn-sm" onclick="appAdmin.editMatch('${m.id}')"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-danger btn-sm" onclick="appAdmin.deleteMatch('${m.id}')"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>`;
+                    });
+                    html += '</tbody></table>';
+                    list.innerHTML = html;
+                } catch(e) { 
+                    console.error("Error rendering matches admin:", e); 
+                    list.innerHTML = '<p style="text-align:center; color:red;">Error loading matches.</p>'; 
+                    appAdmin.adminToast('Error loading matches.', 'error');
+                }
+            },
+            clearMatchForm: () => {
+                document.getElementById('match-form').reset();
+                editingMatchId = null;
+                document.getElementById('addUpdateMatchBtn').innerHTML = '<i class="fa-solid fa-plus"></i> Add Match';
+                document.getElementById('addUpdateMatchBtn').className = 'btn btn-primary';
+                document.getElementById('cancelMatchEditBtn').style.display = 'none';
+                document.getElementById('current-match-image-preview').style.display = 'none';
+            },
+            editMatch: async (id) => {
+                try {
+                    const snap = await getDoc(doc(matchesCollection, id));
+                    if (snap.exists()) {
+                        const m = snap.data();
+                        editingMatchId = id;
+                        document.getElementById('matchTitle').value = m.title || '';
+                        document.getElementById('matchCategory').value = m.categoryId || '';
+                        document.getElementById('entryFee').value = m.fee || '';
+                        document.getElementById('winPrize').value = m.prize || '';
+                        document.getElementById('secondPrize').value = m.secondPrize || '';
+                        document.getElementById('thirdPrize').value = m.thirdPrize || '';
+                        document.getElementById('perKill').value = m.perKill || '';
+                        document.getElementById('totalPlayers').value = m.totalPlayers || '';
+                        document.getElementById('matchType').value = m.type || '';
+                        document.getElementById('matchMap').value = m.map || '';
+                        document.getElementById('matchImgUrl').value = m.img || '';
+                        document.getElementById('roomId').value = m.roomId || '';
+                        document.getElementById('roomPass').value = m.roomPass || '';
+                        document.getElementById('matchStatus').value = m.status || 'upcoming';
+                        
+                        if(m.startTime) {
+                            const d = m.startTime.toDate ? m.startTime.toDate() : new Date(m.startTime);
+                            const iso = new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().slice(0,16);
+                            document.getElementById('startTime').value = iso;
+                        }
+
+                        document.getElementById('addUpdateMatchBtn').innerHTML = '<i class="fa-solid fa-sync-alt"></i> Update Match';
+                        document.getElementById('addUpdateMatchBtn').className = 'btn btn-success';
+                        document.getElementById('cancelMatchEditBtn').style.display = 'inline-block';
+                        
+                        const prev = document.getElementById('current-match-image-preview');
+                        prev.style.display = 'block';
+                        prev.innerHTML = `<div><p>Current Image</p><img src="${m.img}" alt="Match Image"></div>`;
+                    } else {
+                        appAdmin.adminToast('Match not found for edit.', 'error');
+                    }
+                } catch(e) { 
+                    console.error("Error editing match:", e); 
+                    appAdmin.adminToast('Error loading match for edit.', 'error');
+                }
+            },
+            deleteMatch: async (id) => {
+                if(!confirm('Are you sure you want to delete this match? This action is irreversible.')) return;
+                try {
+                    await deleteDoc(doc(matchesCollection, id));
+                    appAdmin.adminToast('Match deleted', 'success');
+                    appAdmin.renderMatchesAdmin();
+                    appAdmin.loadMatchesForResultsDropdown();
+                    appAdmin.fetchDashboardData();
+                } catch(e) { 
+                    console.error("Error deleting match:", e); 
+                    appAdmin.adminToast('Error deleting match: ' + e.message, 'error');
+                }
+            },
+
+            // --- RESULTS ---
+            loadMatchesForResultsDropdown: async () => {
+                const sel = document.getElementById('selectMatchForResults');
+                sel.innerHTML = '<option value="">Select Match</option>';
+                allMatches = [];
+                try {
+                    const q = query(matchesCollection, orderBy("startTime", "desc"));
+                    const snap = await getDocs(q);
+                    snap.forEach(d => {
+                        const m = { id: d.id, ...d.data() };
+                        allMatches.push(m);
+                        sel.innerHTML += `<option value="${m.id}">${m.title} (${m.status})</option>`;
+                    });
+                } catch(e) { 
+                    console.error("Error loading matches for results dropdown:", e); 
+                    appAdmin.adminToast('Error loading matches for results.', 'error');
+                }
+            },
+            handleMatchSelectionForResults: async () => {
+                const id = document.getElementById('selectMatchForResults').value;
+                const detailsDiv = document.getElementById('selectedMatchDetails');
+                const tableDiv = document.getElementById('joined-players-results-table');
+                const actionsDiv = document.getElementById('global-results-actions');
+
+                if(!id) {
+                    detailsDiv.style.display = 'none';
+                    tableDiv.style.display = 'none';
+                    actionsDiv.style.display = 'none';
+                    appAdmin.currentMatchForResults = null;
+                    return;
+                }
+
+                const match = allMatches.find(m => m.id === id);
+                if (!match) {
+                    appAdmin.adminToast('Selected match data not found.', 'error');
+                    return;
+                }
+                appAdmin.currentMatchForResults = match;
+                
+                document.getElementById('resultsMatchTitle').textContent = match.title;
+                document.getElementById('resultsEntryFee').textContent = match.fee;
+                document.getElementById('resultsWinPrize').textContent = match.prize;
+                document.getElementById('resultsPerKillRate').value = match.perKill || 0;
+
+                detailsDiv.style.display = 'block';
+                tableDiv.style.display = 'block';
+                actionsDiv.style.display = 'block';
+                
+                appAdmin.renderResultsTable(match);
+            },
+            renderResultsTable: (match) => {
+                const div = document.getElementById('joined-players-results-table');
+                const parts = match.participants || [];
+                const res = match.results || [];
+                
+                if(parts.length === 0) { div.innerHTML = '<p style="text-align:center; padding: 20px;">No participants found for this match.</p>'; return; }
+                
+                let html = `<table class="data-table"><thead><tr><th>Player</th><th>Kills</th><th>Rank</th><th>Winnings</th></tr></thead><tbody>`;
+                parts.forEach(p => {
+                    const r = res.find(x => x.userId === p.userId) || {};
+                    const k = r.kills || 0;
+                    const rank = r.rank || 'None';
+                    const playerName = p.player1 ? (p.player1.name || 'N/A') : 'N/A Player';
+                    const playerUid = p.player1 ? (p.player1.uid || 'N/A UID') : '';
+
+                    html += `<tr data-uid="${p.userId}">
+                        <td>${playerName} (${playerUid})</td>
+                        <td><input type="number" class="player-kills-input" value="${k}" min="0" oninput="appAdmin.updatePlayerWinningsDisplay(this)"></td>
+                        <td>
+                            <select class="player-rank-select" onchange="appAdmin.updatePlayerWinningsDisplay(this)">
+                                <option value="None" ${rank==='None'?'selected':''}>None</option>
+                                <option value="Champion" ${rank==='Champion'?'selected':''}>Champion</option>
+                                <option value="Rank 2" ${rank==='Rank 2'?'selected':''}>Rank 2</option>
+                                <option value="Rank 3" ${rank==='Rank 3'?'selected':''}>Rank 3</option>
+                            </select>
+                        </td>
+                        <td class="player-winnings" id="win-${p.userId}">0.00</td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                div.innerHTML = html;
+                div.querySelectorAll('tr').forEach(tr => appAdmin.updatePlayerWinningsDisplay(tr.querySelector('.player-kills-input')));
+            },
+
+            calculatePlayerWinnings: (match, kills, rank) => {
+                const pkRate = parseFloat(document.getElementById('resultsPerKillRate').value) || 0;
+                let rankPrize = 0;
+                if(rank === 'Champion') rankPrize = match.prize || 0;
+                else if(rank === 'Rank 2') rankPrize = match.secondPrize || 0;
+                else if(rank === 'Rank 3') rankPrize = match.thirdPrize || 0;
+                
+                return (kills * pkRate) + rankPrize;
+            },
+
+            updatePlayerWinningsDisplay: (element) => {
+                const row = element.closest('tr');
+                if (!row) return;
+
+                const userId = row.dataset.uid;
+                const killsInput = row.querySelector('.player-kills-input');
+                const rankSelect = row.querySelector('.player-rank-select');
+                const winningsCell = row.querySelector('.player-winnings');
+
+                const kills = parseInt(killsInput.value) || 0;
+                const rank = rankSelect.value;
+                const match = appAdmin.currentMatchForResults;
+
+                if (match && winningsCell) {
+                    const totalWinnings = appAdmin.calculatePlayerWinnings(match, kills, rank);
+                    winningsCell.textContent = totalWinnings.toFixed(2);
+                }
+            },
+
+
+            finalizeMatchStatus: async (status) => {
+                if(!appAdmin.currentMatchForResults) {
+                    appAdmin.adminToast('No match selected.', 'error');
+                    return;
+                }
+                if(!confirm(`Are you sure you want to mark this match as "${status}"?`)) return;
+                try {
+                    await updateDoc(doc(matchesCollection, appAdmin.currentMatchForResults.id), { status, lastUpdated: new Date() });
+                    appAdmin.adminToast('Match status updated to ' + status, 'success');
+                    appAdmin.loadMatchesForResultsDropdown();
+                    appAdmin.renderMatchesAdmin();
+                    if (status === 'completed') {
+                         appAdmin.adminToast('Match marked as completed. Please remember to save results if not already done.', 'info');
+                    }
+                } catch(e) { 
+                    console.error("Error finalizing match status:", e); 
+                    appAdmin.adminToast('Error updating status: ' + e.message, 'error'); 
+                }
+            },
+            updateAllMatchResults: async () => {
+                const match = appAdmin.currentMatchForResults;
+                if(!match) {
+                    appAdmin.adminToast('No match selected to save results.', 'error');
+                    return;
+                }
+                
+                appAdmin.adminToast('Saving results...', 'info');
+                try {
+                    const batch = writeBatch(dbService);
+                    const rows = document.querySelectorAll('#joined-players-results-table tbody tr');
+                    const newResults = [];
+                    const pkRate = parseFloat(document.getElementById('resultsPerKillRate').value) || 0;
+
+                    for(const tr of rows) {
+                        const uid = tr.dataset.uid; 
+                        if (!uid) continue;
+
+                        const kills = parseInt(tr.querySelector('.player-kills-input').value) || 0;
+                        const rank = tr.querySelector('.player-rank-select').value;
+                        const part = match.participants.find(p=>p.userId === uid);
+                        if (!part) continue;
+                        
+                        const pName = part.player1.name;
+                        const pUid = part.player1.uid;
+
+                        let rp = 0;
+                        if(rank === 'Champion') rp = match.prize || 0;
+                        else if(rank === 'Rank 2') rp = match.secondPrize || 0;
+                        else if(rank === 'Rank 3') rp = match.thirdPrize || 0;
+                        
+                        const total = (kills * pkRate) + rp;
+                        
+                        newResults.push({ userId: uid, playerName: pName, kills, rank, winnings: total });
+
+                        const userRef = doc(usersCollection, uid);
+                        const uSnap = await getDoc(userRef);
+                        if(uSnap.exists()) {
+                            const uData = uSnap.data();
+                            const oldRes = match.results ? match.results.find(r=>r.userId===uid) : null;
+                            let bal = uData.winningBalance || 0;
+                            let killsT = uData.kills || 0;
+                            let winsT = uData.matchesWon || 0;
+                            
+                            if(oldRes) {
+                                bal -= oldRes.winnings;
+                                killsT -= oldRes.kills;
+                                if(oldRes.rank === 'Champion') winsT--;
+                            }
+                            
+                            bal += total;
+                            killsT += kills;
+                            if(rank === 'Champion') winsT++;
+
+                            batch.update(userRef, {
+                                winningBalance: bal,
+                                kills: killsT,
+                                matchesWon: winsT,
+                                gameName: pName, 
+                                gameUid: pUid,   
+                                completed_matches: Array.from(new Set([...(uData.completed_matches||[]), match.id]))
+                            });
+                        }
+                    }
+
+                    const matchRef = doc(matchesCollection, match.id);
+                    batch.update(matchRef, { results: newResults, perKill: pkRate, status: 'completed', lastUpdated: new Date() }); 
+
+                    await batch.commit();
+                    appAdmin.adminToast('Results Saved Successfully! Match status set to Completed.', 'success');
+                    appAdmin.handleMatchSelectionForResults(); 
+                    appAdmin.renderMatchesAdmin(); 
+                    appAdmin.loadMatchesForResultsDropdown(); 
+                } catch(e) { 
+                    console.error("Error updating all match results:", e); 
+                    appAdmin.adminToast('Error saving results: ' + e.message, 'error'); 
+                }
+            },
+
+            // --- BROADCAST LOGIC ---
+            sendBroadcast: async () => {
+                const title = document.getElementById('notif-title').value.trim();
+                const msg = document.getElementById('notif-msg').value.trim();
+
+                if(!title || !msg) {
+                    appAdmin.adminToast('Please fill in both Title and Message', 'error');
+                    return;
+                }
+
+                try {
+                    await addDoc(notificationsCollection, {
+                        title: title,
+                        message: msg,
+                        date: new Date().toLocaleDateString(),
+                        timestamp: new Date()
+                    });
+                    
+                    appAdmin.adminToast('Broadcast Sent Successfully!', 'success');
+                    document.getElementById('notif-title').value = '';
+                    document.getElementById('notif-msg').value = '';
+                    appAdmin.loadBroadcastHistory();
+                } catch(e) { 
+                    console.error("Error sending broadcast:", e);
+                    appAdmin.adminToast('Error sending broadcast: ' + e.message, 'error'); 
+                }
+            },
+
+            loadBroadcastHistory: async () => {
+                const historyDiv = document.getElementById('broadcast-history');
+                historyDiv.innerHTML = 'Loading history...';
+                
+                try {
+                    const q = query(notificationsCollection, orderBy("timestamp", "desc"), limit(5));
+                    const snap = await getDocs(q);
+                    
+                    let html = '';
+                    if(snap.empty) {
+                        html = '<p style="text-align:center; color:#999;">No broadcast history found.</p>';
+                    } else {
+                        snap.forEach(d => {
+                            const data = d.data();
+                            const displayDate = data.timestamp?.toDate ? data.timestamp.toDate().toLocaleDateString() : data.date || 'N/A';
+                            html += `
+                                <div class="notif-history-item">
+                                    <h4>${data.title}</h4>
+                                    <p>${data.message}</p>
+                                    <small>Sent on: ${displayDate}</small>
+                                </div>
+                            `;
+                        });
+                    }
+                    historyDiv.innerHTML = html;
+                } catch(e) {
+                    console.error("Error loading broadcast history:", e);
+                    historyDiv.innerHTML = '<p style="color:red">Error loading history.</p>';
+                    appAdmin.adminToast('Error loading broadcast history.', 'error');
+                }
+            },
+            
+            // --- USER MANAGEMENT FUNCTIONS ---
+            fetchAllUsers: async () => {
+                const listBody = document.getElementById('admin-user-list');
+                listBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Fetching data from Firebase...</td></tr>';
+                
+                try {
+                    const q = query(usersCollection); 
+                    const snap = await getDocs(q);
+                    listBody.innerHTML = '';
+                    
+                    if (snap.empty) {
+                        listBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No users found in database.</td></tr>';
+                        return;
+                    }
+
+                    snap.forEach(docSnap => {
+                        const u = docSnap.data();
+                        const isBlocked = u.isBlocked === true; 
+                        const statusBadge = isBlocked 
+                            ? `<span class="badge badge-blocked" title="${u.blockedReason || 'No reason provided'}">Blocked</span>` 
+                            : '<span class="badge badge-active">Active</span>';
+                        
+                        const actionsButtons = `
+                            <button class="btn btn-sm btn-primary" onclick="appAdmin.editUserBalance('${docSnap.id}', '${u.name || 'User'}', ${u.balance || 0})">
+                                <i class="fa-solid fa-edit"></i> Edit Balance
+                            </button>
+                            ${isBlocked 
+                                ? `<button class="btn btn-success btn-sm" onclick="appAdmin.unblockUser('${docSnap.id}')"><i class="fa-solid fa-check"></i> Unblock</button>` 
+                                : `<button class="btn btn-warning btn-sm" onclick="appAdmin.blockUser('${docSnap.id}')"><i class="fa-solid fa-ban"></i> Block</button>`
+                            }
+                            <button class="btn btn-danger btn-sm" onclick="appAdmin.deleteUser('${docSnap.id}', '${u.name || 'User'}')">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
+                        `;
+
+                        const row = `
+                            <tr>
+                                <td><strong>${u.name || 'No Name'}</strong></td>
+                                <td><small>${u.email || docSnap.id}</small></td>
+                                <td class="wallet-amount">${(u.balance || 0).toFixed(2)} Tk</td>
+                                <td>${statusBadge}</td>
+                                <td class="actions">${actionsButtons}</td>
+                            </tr>`;
+                        listBody.insertAdjacentHTML('beforeend', row);
+                    });
+                } catch(err) {
+                    console.error("Error fetching all users:", err);
+                    appAdmin.adminToast('Error loading users: ' + err.message, 'error');
+                }
+            },
+            editUserBalance: async (uid, name, currentBal) => {
+                const amount = prompt(`Enter amount to add/subtract for ${name}:\n(Current: ${currentBal.toFixed(2)} Tk)\n(Example: 50 to add, -50 to subtract)`, "0");
+                if (amount === null || amount.trim() === "") return;
+
+                const val = parseFloat(amount);
+                if (isNaN(val)) {
+                    alert("Please enter a valid number");
+                    return;
+                }
+
+                try {
+                    const userRef = doc(usersCollection, uid);
+                    await updateDoc(userRef, {
+                        balance: increment(val),
+                        lastUpdated: new Date()
+                    });
+                    appAdmin.adminToast('Balance Updated!', 'success');
+                    appAdmin.fetchAllUsers(); 
+                } catch(err) {
+                    console.error("Error editing user balance:", err);
+                    appAdmin.adminToast('Update failed: ' + err.message, 'error');
+                }
+            },
+            blockUser: async (uid) => {
+                const reason = prompt('Please enter a reason for blocking this user (this will be shown to the user):');
+                if (reason === null) return; 
+                if (reason.trim() === "") {
+                    appAdmin.adminToast('Block reason cannot be empty. Please provide a reason.', 'error');
+                    return;
+                }
+
+                if (!confirm(`Are you sure you want to BLOCK this user?\nReason: "${reason}"\nThey will not be able to use the app.`)) return;
+                try {
+                    const userRef = doc(usersCollection, uid);
+                    await updateDoc(userRef, { 
+                        isBlocked: true,
+                        blockedReason: reason,
+                        lastUpdated: new Date()
+                    });
+                    appAdmin.adminToast('User Blocked!', 'success');
+                    appAdmin.fetchAllUsers();
+                } catch (err) {
+                    console.error("Error blocking user:", err);
+                    appAdmin.adminToast('Failed to block user: ' + err.message, 'error');
+                }
+            },
+            unblockUser: async (uid) => {
+                if (!confirm('Are you sure you want to UNBLOCK this user? They will regain access to the app.')) return;
+                try {
+                    const userRef = doc(usersCollection, uid);
+                    await updateDoc(userRef, { 
+                        isBlocked: false,
+                        blockedReason: "",
+                        lastUpdated: new Date()
+                    });
+                    appAdmin.adminToast('User Unblocked!', 'success');
+                    appAdmin.fetchAllUsers();
+                } catch (err) {
+                    console.error("Error unblocking user:", err);
+                    appAdmin.adminToast('Failed to unblock user: ' + err.message, 'error');
+                }
+            },
+            deleteUser: async (uid, userName) => {
+                if (!confirm(`WARNING: This will permanently DELETE the user (${userName}) and ALL their data from Firestore. Are you ABSOLUTELY sure? This action cannot be undone!`)) return;
+                try {
+                    await deleteDoc(doc(usersCollection, uid));
+                    appAdmin.adminToast(`User (${userName}) deleted successfully!`, 'success');
+                    appAdmin.fetchAllUsers();
+                    appAdmin.fetchDashboardData();
+                } catch (err) {
+                    console.error("Error deleting user:", err);
+                    appAdmin.adminToast('Failed to delete user: ' + err.message, 'error');
+                }
+            }
+        };
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            const sidebarToggleBtn = document.getElementById('sidebar-toggle');
+            const overlay = document.getElementById('overlay');
+
+            if (sidebarToggleBtn) {
+                sidebarToggleBtn.addEventListener('click', appAdmin.toggleSidebar);
+            }
+            if (overlay) {
+                overlay.addEventListener('click', appAdmin.toggleSidebar); 
+            }
+            
+            // Forms submit listeners need to be bound here if they exist in this HTML file
+            const catForm = document.getElementById('category-form');
+            if(catForm) {
+                catForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('cardName').value;
+                    const count = document.getElementById('matchesCount').value;
+                    const bg = document.getElementById('bgImgUrl').value;
+                    const icon = document.getElementById('iconImgUrl').value;
+                    const order = document.getElementById('displayOrder').value;
+                    
+                    try {
+                        if (editingCardId) {
+                            await updateDoc(doc(categoriesCollection, editingCardId), { name, count: parseInt(count), bgImg: bg, iconImg: icon, order: parseInt(order) });
+                            appAdmin.adminToast('Card Updated!', 'success');
+                        } else {
+                            await addDoc(categoriesCollection, { name, count: parseInt(count), bgImg: bg, iconImg: icon, order: parseInt(order) });
+                            appAdmin.adminToast('Card Added!', 'success');
+                        }
+                        appAdmin.renderCategories();
+                        appAdmin.populateCategoryDropdown();
+                        appAdmin.clearCategoryForm();
+                    } catch (err) {
+                        console.error(err);
+                        appAdmin.adminToast('Error saving category: ' + err.message, 'error');
+                    }
+                });
+            }
+
+            const matchForm = document.getElementById('match-form');
+            if(matchForm) {
+                matchForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const data = {
+                        title: document.getElementById('matchTitle').value,
+                        categoryId: document.getElementById('matchCategory').value,
+                        fee: parseInt(document.getElementById('entryFee').value),
+                        prize: parseInt(document.getElementById('winPrize').value),
+                        secondPrize: parseInt(document.getElementById('secondPrize').value) || 0,
+                        thirdPrize: parseInt(document.getElementById('thirdPrize').value) || 0,
+                        perKill: parseInt(document.getElementById('perKill').value),
+                        totalPlayers: parseInt(document.getElementById('totalPlayers').value),
+                        type: document.getElementById('matchType').value,
+                        map: document.getElementById('matchMap').value,
+                        startTime: new Date(document.getElementById('startTime').value),
+                        img: document.getElementById('matchImgUrl').value,
+                        roomId: document.getElementById('roomId').value,
+                        roomPass: document.getElementById('roomPass').value,
+                        status: document.getElementById('matchStatus').value
+                    };
+
+                    try {
+                        if (editingMatchId) {
+                            await updateDoc(doc(matchesCollection, editingMatchId), data);
+                            appAdmin.adminToast('Match Updated!', 'success');
+                        } else {
+                            await addDoc(matchesCollection, data);
+                            appAdmin.adminToast('Match Added!', 'success');
+                        }
+                        appAdmin.renderMatchesAdmin();
+                        appAdmin.loadMatchesForResultsDropdown();
+                        appAdmin.clearMatchForm();
+                    } catch (err) {
+                        console.error(err);
+                        appAdmin.adminToast('Error saving match: ' + err.message, 'error');
+                    }
+                });
+            }
+
+            document.getElementById('cancelMatchEditBtn').addEventListener('click', appAdmin.clearMatchForm);
+            document.getElementById('cancelEditBtn').addEventListener('click', appAdmin.clearCategoryForm);
+            document.getElementById('selectMatchForResults').addEventListener('change', appAdmin.handleMatchSelectionForResults);
+
+            await appAdmin.renderCategories();
+            await appAdmin.populateCategoryDropdown();
+            await appAdmin.renderMatchesAdmin();
+            await appAdmin.loadMatchesForResultsDropdown();
+            
+            // Load Dashboard by default on entry
+            appAdmin.switchMainTab('dashboard');
+        });
+    </script>
+</body>
+</html>

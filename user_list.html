@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin FF - User List</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Theme Colors */
+            --primary: #6366f1; /* Indigo */
+            --primary-dark: #4f46e5;
+            --primary-light: #e0e7ff;
+            --primary-subtle: #f5f3ff; 
+            
+            --bg-body: #f9fafb;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+            
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --warning: #f59e0b;
+            
+            --border-color: #e5e7eb;
+            --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --modal-overlay: rgba(0, 0, 0, 0.5);
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* --- Header --- */
+        header {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-soft);
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-icon-box {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            border: none; 
+            box-shadow: none; 
+            transition: background 0.3s ease;
+        }
+
+        .brand-icon-box:hover { background: var(--primary-dark); }
+
+        .brand-text h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text-main); 
+            letter-spacing: -0.2px;
+        }
+
+        .brand-text span {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 2px;
+        }
+
+        .nav-btn {
+            background: var(--primary-subtle);
+            color: var(--primary-dark);
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* --- Floating Card --- */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- Table Styling --- */
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 900px;
+        }
+
+        thead {
+            background: #f9fafb;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 24px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tbody tr {
+            transition: background-color 0.1s ease;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+
+        tbody tr:hover { background-color: #f8fafc; }
+
+        td {
+            padding: 20px 24px;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        /* --- User Cell --- */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: 1px;
+            right: 1px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        .dot-active { background-color: var(--success); }
+        .dot-blocked { background-color: var(--danger); }
+
+        .user-info h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+        .user-info p {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+        }
+
+        /* --- Balance --- */
+        .balance-display {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #ffffff; 
+            background: var(--primary-dark); 
+            padding: 8px 16px;
+            border-radius: 8px;
+            display: inline-block;
+            box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+        }
+
+        /* --- Badges --- */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+        }
+
+        .badge-active { background: var(--success-bg); color: #065f46; }
+        .badge-blocked { background: var(--danger-bg); color: #991b1b; }
+
+        /* --- Actions --- */
+        .actions-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .btn-edit { background: #3b82f6; box-shadow: 0 2px 5px rgba(59, 130, 246, 0.3); }
+        .btn-edit:hover { background: #2563eb; transform: translateY(-2px); }
+
+        .btn-block { background: var(--warning); box-shadow: 0 2px 5px rgba(245, 158, 11, 0.3); }
+        .btn-block:hover { background: #d97706; transform: translateY(-2px); }
+        
+        .btn-unblock { background: var(--success); box-shadow: 0 2px 5px rgba(16, 185, 129, 0.3); }
+        .btn-unblock:hover { background: #059669; transform: translateY(-2px); }
+
+        .btn-delete { background: var(--danger); box-shadow: 0 2px 5px rgba(239, 68, 68, 0.3); }
+        .btn-delete:hover { background: #dc2626; transform: translateY(-2px); }
+
+        /* --- MODAL / PORTAL STYLES --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--modal-overlay);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            width: 90%;
+            max-width: 450px;
+            border-radius: var(--radius-lg);
+            padding: 25px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            color: var(--text-main);
+        }
+
+        .modal-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* Balance Modal Specifics */
+        .balance-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .balance-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-sub);
+            transition: all 0.2s;
+        }
+        .balance-btn.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* Modal Actions */
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .btn-cancel {
+            background: #f3f4f6;
+            color: var(--text-main);
+        }
+        .btn-cancel:hover { background: #e5e7eb; }
+        
+        .btn-confirm {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-confirm:hover { background: var(--primary-dark); }
+
+        /* Specific Modal Colors */
+        #balanceModal .modal-icon { background: var(--primary-light); color: var(--primary); }
+        #blockModal .modal-icon { background: #fef3c7; color: var(--warning); }
+        #deleteModal .modal-icon { background: #fee2e2; color: var(--danger); }
+        #deleteModal .btn-confirm { background: var(--danger); }
+        #deleteModal .btn-confirm:hover { background: #dc2626; }
+
+        /* --- Toast --- */
+        .toast-container {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-card);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            animation: slideIn 0.3s ease-out;
+            border-left: 4px solid var(--primary);
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; padding: 20px; align-items: flex-start; }
+            .nav-btn { width: 100%; justify-content: center; }
+            .balance-display { font-size: 0.9rem; padding: 6px 12px; }
+            .actions-wrapper { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="brand">
+            <div class="brand-icon-box">
+                <i class="fa-solid fa-users-gear"></i>
+            </div>
+            <div class="brand-text">
+                <h1>User Management</h1>
+                <span>Admin Console</span>
+            </div>
+        </div>
+        <a href="admin.html" class="nav-btn">
+            <i class="fa-solid fa-arrow-left"></i> Admin Panel
+        </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User Profile</th>
+                        <th>Wallet Balance</th>
+                        <th>Account Status</th>
+                        <th>Controls</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-user-list">
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 50px;">
+                            <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 2rem; color: var(--primary);"></i>
+                            <p style="margin-top: 10px; color: var(--text-sub);">Loading users...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- === MODALS / PORTALS === -->
+
+    <!-- 1. Balance Update Modal -->
+    <div id="balanceModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-icon"><i class="fa-solid fa-wallet"></i></div>
+                <div>
+                    <h3>Update Balance</h3>
+                    <p style="font-size:0.9rem; color:var(--text-sub);">Manage balance for <span id="balanceUserName" style="font-weight:700;"></span></p>
+                </div>
+            </div>
+            
+            <div class="balance-controls">
+                <button type="button" class="balance-btn active" onclick="window.setBalanceAction('add')">
+                    <i class="fa-solid fa-plus"></i> Add Funds
+                </button>
+                <button type="button" class="balance-btn" onclick="window.setBalanceAction('subtract')">
+                    <i class="fa-solid fa-minus"></i> Deduct
+                </button>
+            </div>
+
+            <div class="input-group">
+                <label for="balanceAmount">Current Balance: <span id="currentBalanceDisplay" style="color:var(--text-main);">0.00</span> ৳</label>
+                <input type="number" id="balanceAmount" class="modal-input" placeholder="Enter new balance to set">
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-cancel" onclick="window.closeModal('balanceModal')">Cancel</button>
+                <button type="button" class="btn btn-confirm" onclick="window.confirmBalanceUpdate()">Confirm Update</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Block/Unblock Modal -->
+    <div id="blockModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-icon"><i class="fa-solid fa-ban"></i></div>
+                <div>
+                    <h3 id="blockModalTitle">Block User</h3>
+                    <p style="font-size:0.9rem; color:var(--text-sub);">Are you sure you want to restrict access?</p>
+                </div>
+            </div>
+            
+            <div id="reasonContainer" style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:8px; font-weight:600; font-size:0.9rem;">Reason for Blocking:</label>
+                <input type="text" id="blockReason" class="modal-input" placeholder="e.g. Violation of terms">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-cancel" onclick="window.closeModal('blockModal')">Cancel</button>
+                <button type="button" class="btn btn-confirm" id="blockConfirmBtn" onclick="window.confirmBlockAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Delete Modal -->
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-icon"><i class="fa-solid fa-trash-can"></i></div>
+                <div>
+                    <h3>Delete Account</h3>
+                    <p style="font-size:0.9rem; color:var(--text-sub);">This action cannot be undone.</p>
+                </div>
+            </div>
+            
+            <p style="margin-bottom: 20px; color: var(--text-main);">
+                Are you sure you want to permanently delete <strong id="deleteUserName"></strong>?
+            </p>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-cancel" onclick="window.closeModal('deleteModal')">Cancel</button>
+                <button type="button" class="btn btn-confirm" onclick="window.confirmDeleteAction()">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+        // --- FIREBASE SETUP ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, query, increment } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsMkTVvmXhRcLxnYDw-lMC7cx-5XeOClA",
+            authDomain: "free-fire-tournament-4df88.firebaseapp.com",
+            databaseURL: "https://free-fire-tournament-4df88-default-rtdb.firebaseio.com",
+            projectId: "free-fire-tournament-4df88",
+            storageBucket: "free-fire-tournament-4df88.firebasestorage.app",
+            messagingSenderId: "478419003174",
+            appId: "1:478419003174:web:c6f9c523ff8fdf95b0c3e7"
+        };
+
+        const appInstance = initializeApp(firebaseConfig);
+        const dbService = getFirestore(appInstance);
+        const usersCollection = collection(dbService, "users");
+
+        // --- GLOBAL STATE FOR MODALS ---
+        let currentUserAction = {
+            uid: null,
+            name: null,
+            currentBalance: 0,
+            actionType: null 
+        };
+
+        // --- UI UTILS ---
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation';
+            toast.innerHTML = `<i class="fa-solid ${icon}" style="font-size: 1.2rem; color: ${type === 'success' ? 'var(--success)' : 'var(--danger)'}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        };
+
+        window.openModal = (modalId) => {
+            const modal = document.getElementById(modalId);
+            if(modal) modal.classList.add('active');
+        };
+
+        window.closeModal = (modalId) => {
+            const modal = document.getElementById(modalId);
+            if(modal) modal.classList.remove('active');
+            
+            if(modalId === 'balanceModal') {
+                document.getElementById('balanceAmount').value = '';
+                window.setBalanceAction('add');
+            }
+            if(modalId === 'blockModal') {
+                document.getElementById('blockReason').value = '';
+            }
+        };
+
+        // --- BALANCE LOGIC ---
+        window.openBalanceModal = (uid, name, balance) => {
+            currentUserAction = { uid, name, currentBalance: balance, actionType: 'add' };
+            document.getElementById('balanceUserName').textContent = name;
+            
+            // Set current balance in label and input
+            const formattedBal = (balance || 0).toFixed(2);
+            document.getElementById('currentBalanceDisplay').textContent = formattedBal;
+            document.getElementById('balanceAmount').value = formattedBal; // Pre-fill input
+            
+            window.setBalanceAction('add'); 
+            window.openModal('balanceModal');
+        };
+
+        window.setBalanceAction = (type) => {
+            currentUserAction.actionType = type;
+            const btns = document.querySelectorAll('.balance-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            if(type === 'add') btns[0].classList.add('active');
+            else btns[1].classList.add('active');
+        };
+
+        window.confirmBalanceUpdate = async () => {
+            // Input value is the NEW balance we want to set, or the amount to add/deduct?
+            // User request: "Show current balance in input box".
+            // Logic: If input is just the current balance, we might just be viewing. 
+            // But let's assume the user modifies the number.
+            
+            const inputVal = parseFloat(document.getElementById('balanceAmount').value);
+            if (isNaN(inputVal)) {
+                showToast('Please enter a valid amount', 'error');
+                return;
+            }
+
+            // Logic: 
+            // If "Add Funds" is active: Add (Input - Old) to DB.
+            // If "Deduct" is active: Subtract (Input - Old) from DB.
+            
+            const difference = inputVal - currentUserAction.currentBalance;
+
+            // If user just wants to set the balance, they might not change the buttons.
+            // Let's respect the buttons.
+            
+            let finalActionAmount = 0;
+            
+            if (currentUserAction.actionType === 'add') {
+                // If they clicked add, we assume they want to INCREASE the balance.
+                // If the input is same as old, nothing happens.
+                // If input > old, we add the difference.
+                finalActionAmount = difference; 
+            } else {
+                // If they clicked deduct, we assume they want to DECREASE.
+                // If input < old, we deduct the difference (which is negative).
+                finalActionAmount = difference; // difference will be negative if input < old
+            }
+
+            // If the user simply wants to SET the balance (override), we just set the value directly?
+            // To keep it simple based on buttons:
+            // Let's calculate what needs to be added to reach the new input.
+            
+            // However, to support the "Current Balance in Input" feature best:
+            // Let's interpret the Input as the TARGET Balance.
+            
+            const incrementValue = inputVal - currentUserAction.currentBalance;
+
+            if (incrementValue === 0) {
+                showToast('Balance unchanged', 'info');
+                window.closeModal('balanceModal');
+                return;
+            }
+
+            try {
+                await updateDoc(doc(usersCollection, currentUserAction.uid), { 
+                    balance: increment(incrementValue), // Firestore increments BY this value
+                    lastUpdated: new Date() 
+                });
+                window.closeModal('balanceModal');
+                showToast('Balance updated successfully');
+                fetchAllUsers();
+            } catch (err) {
+                showToast('Update failed', 'error');
+            }
+        };
+
+        // --- BLOCK LOGIC ---
+        window.openBlockModal = (uid, name, isBlocked) => {
+            currentUserAction = { uid, name, actionType: isBlocked ? 'unblock' : 'block' };
+            const title = document.getElementById('blockModalTitle');
+            const btn = document.getElementById('blockConfirmBtn');
+            const reasonContainer = document.getElementById('reasonContainer');
+
+            if (isBlocked) {
+                title.textContent = "Unblock User";
+                btn.textContent = "Confirm Unblock";
+                btn.style.backgroundColor = "var(--success)";
+                reasonContainer.style.display = "none"; 
+            } else {
+                title.textContent = "Block User";
+                btn.textContent = "Confirm Block";
+                btn.style.backgroundColor = "var(--warning)";
+                reasonContainer.style.display = "block";
+            }
+            window.openModal('blockModal');
+        };
+
+        window.confirmBlockAction = async () => {
+            const isBlocking = currentUserAction.actionType === 'block';
+            
+            if (isBlocking) {
+                const reason = document.getElementById('blockReason').value.trim();
+                if (!reason) {
+                    showToast('Please provide a reason for blocking', 'error');
+                    return;
+                }
+                try {
+                    await updateDoc(doc(usersCollection, currentUserAction.uid), { 
+                        isBlocked: true, 
+                        blockedReason: reason,
+                        lastUpdated: new Date() 
+                    });
+                    window.closeModal('blockModal');
+                    showToast('User blocked successfully');
+                    fetchAllUsers();
+                } catch (err) { showToast('Action failed', 'error'); }
+            } else {
+                // Unblock
+                try {
+                    await updateDoc(doc(usersCollection, currentUserAction.uid), { 
+                        isBlocked: false, 
+                        blockedReason: "",
+                        lastUpdated: new Date() 
+                    });
+                    window.closeModal('blockModal');
+                    showToast('User unblocked successfully');
+                    fetchAllUsers();
+                } catch (err) { showToast('Action failed', 'error'); }
+            }
+        };
+
+        // --- DELETE LOGIC ---
+        window.openDeleteModal = (uid, name) => {
+            currentUserAction = { uid, name, actionType: 'delete' };
+            document.getElementById('deleteUserName').textContent = name;
+            window.openModal('deleteModal');
+        };
+
+        window.confirmDeleteAction = async () => {
+            try {
+                await deleteDoc(doc(usersCollection, currentUserAction.uid));
+                window.closeModal('deleteModal');
+                showToast('User deleted permanently');
+                fetchAllUsers();
+            } catch (err) {
+                showToast('Delete failed', 'error');
+            }
+        };
+
+        // Close modals on outside click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    window.closeModal(overlay.id);
+                }
+            });
+        });
+
+        // --- FETCH DATA ---
+        const fetchAllUsers = async () => {
+            const listBody = document.getElementById('admin-user-list');
+            try {
+                const q = query(usersCollection); 
+                const snap = await getDocs(q);
+                listBody.innerHTML = '';
+                
+                if (snap.empty) {
+                    listBody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 50px; color: var(--text-sub);">No users found.</td></tr>`;
+                    return;
+                }
+
+                snap.forEach(docSnap => {
+                    const u = docSnap.data();
+                    const uid = docSnap.id;
+                    const isBlocked = u.isBlocked === true;
+                    const name = u.appName || u.name || 'Unknown User';
+                    const photo = u.photoUrl || `https://ui-avatars.com/api/?name=${name}&background=random&color=fff`;
+
+                    const dotClass = isBlocked ? 'dot-blocked' : 'dot-active';
+                    const statusBadge = isBlocked 
+                        ? `<span class="badge badge-blocked"><i class="fa-solid fa-lock"></i> Blocked</span>` 
+                        : `<span class="badge badge-active"><i class="fa-solid fa-check-circle"></i> Active</span>`;
+                    
+                    let blockBtnHTML = '';
+                    if (isBlocked) {
+                        blockBtnHTML = `<button class="icon-btn btn-unblock" onclick="window.openBlockModal('${uid}', '${name}', true)"><i class="fa-solid fa-lock-open"></i></button>`;
+                    } else {
+                        blockBtnHTML = `<button class="icon-btn btn-block" onclick="window.openBlockModal('${uid}', '${name}', false)"><i class="fa-solid fa-ban"></i></button>`;
+                    }
+
+                    const row = `
+                        <tr>
+                            <td>
+                                <div class="user-profile">
+                                    <div class="avatar-wrapper">
+                                        <img src="${photo}" alt="${name}" class="avatar">
+                                        <div class="status-dot ${dotClass}"></div>
+                                    </div>
+                                    <div class="user-info">
+                                        <h3>${name}</h3>
+                                        <p>${u.email || 'No email provided'}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="balance-display">
+                                    ${(u.balance || 0).toFixed(2)} ৳
+                                </div>
+                            </td>
+                            <td>${statusBadge}</td>
+                            <td>
+                                <div class="actions-wrapper">
+                                    <button class="icon-btn btn-edit" onclick="window.openBalanceModal('${uid}', '${name}', ${u.balance || 0})"><i class="fa-solid fa-pen-to-square"></i></button>
+                                    ${blockBtnHTML}
+                                    <button class="icon-btn btn-delete" onclick="window.openDeleteModal('${uid}', '${name}')"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            </td>
+                        </tr>`;
+                    listBody.insertAdjacentHTML('beforeend', row);
+                });
+            } catch(err) {
+                console.error(err);
+                listBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--danger);">Error loading users.</td></tr>`;
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', fetchAllUsers);
+    </script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin FF - Registration & Login</title>
+    <!-- Using the same styles for consistency -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5; /* Indigo */
+            --primary-hover: #4338ca;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --white: #ffffff;
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-container {
+            background: var(--white);
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .logo-area i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .auth-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 25px;
+        }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; color: #64748b; }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        .form-control:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
+
+        .toggle-link {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        .toggle-link span {
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .toggle-link span:hover { text-decoration: underline; }
+
+        .status-message {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .status-error { background: #fee2e2; color: #dc2626; }
+        .status-success { background: #d1fae5; color: #059669; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="logo-area">
+            <i class="fa-solid fa-gamepad"></i>
+        </div>
+        
+        <!-- Registration Form -->
+        <div id="register-section">
+            <h2 class="auth-title">Admin Registration</h2>
+            <div id="reg-status" class="status-message"></div>
+            <form id="register-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="reg-name" class="form-control" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="reg-email" class="form-control" placeholder="Enter email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-pass" class="form-control" placeholder="Create password" required>
+                </div>
+                <button type="submit" class="btn-primary">Register & Login</button>
+            </form>
+            <div class="toggle-link">
+                Already have an account? <span onclick="appAuth.toggleView('login')">Login here</span>
+            </div>
+        </div>
+
+        <!-- Login Form (Hidden by default) -->
+        <div id="login-section" style="display: none;">
+            <h2 class="auth-title">Admin Login</h2>
+            <div id="login-status" class="status-message"></div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="Enter email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" class="form-control" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn-primary">Login to Panel</button>
+            </form>
+            <div class="toggle-link">
+                New here? <span onclick="appAuth.toggleView('register')">Create account</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs, setDoc, doc, addDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsMkTVvmXhRcLxnYDw-lMC7cx-5XeOClA",
+            authDomain: "free-fire-tournament-4df88.firebaseapp.com",
+            databaseURL: "https://free-fire-tournament-4df88-default-rtdb.firebaseio.com",
+            projectId: "free-fire-tournament-4df88",
+            storageBucket: "free-fire-tournament-4df88.firebasestorage.app",
+            messagingSenderId: "478419003174",
+            appId: "1:478419003174:web:c6f9c523ff8fdf95b0c3e7"
+        };
+
+        const appInstance = initializeApp(firebaseConfig);
+        const dbService = getFirestore(appInstance);
+
+        window.appAuth = {
+            toggleView: (view) => {
+                const regSec = document.getElementById('register-section');
+                const loginSec = document.getElementById('login-section');
+                document.getElementById('reg-status').style.display = 'none';
+                document.getElementById('login-status').style.display = 'none';
+                
+                if(view === 'login') {
+                    regSec.style.display = 'none';
+                    loginSec.style.display = 'block';
+                } else {
+                    loginSec.style.display = 'none';
+                    regSec.style.display = 'block';
+                }
+            },
+
+            showMessage: (msg, type, id) => {
+                const el = document.getElementById(id);
+                el.textContent = msg;
+                el.className = `status-message status-${type}`;
+                el.style.display = 'block';
+            }
+        };
+
+        // Check if already logged in on page load
+        const currentUser = localStorage.getItem('adminId');
+        if (currentUser) {
+            window.location.href = 'admin.html'; // Redirect to admin panel if session exists
+        }
+
+        // Registration Handler
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const pass = document.getElementById('reg-pass').value;
+
+            try {
+                // Check if email already exists
+                const q = query(collection(dbService, "users"), where("email", "==", email));
+                const querySnapshot = await getDocs(q);
+
+                if (!querySnapshot.empty) {
+                    appAuth.showMessage('Email already registered! Please login.', 'error', 'reg-status');
+                    return;
+                }
+
+                // Create new user
+                const newUserRef = await addDoc(collection(dbService, "users"), {
+                    name: name,
+                    email: email,
+                    password: pass, // Note: In production, hash passwords!
+                    role: 'admin',
+                    createdAt: new Date()
+                });
+
+                // Save session
+                localStorage.setItem('adminId', newUserRef.id);
+                localStorage.setItem('adminName', name);
+
+                // Direct redirect
+                window.location.href = 'admin.html';
+
+            } catch (error) {
+                console.error("Registration Error:", error);
+                appAuth.showMessage('Registration failed: ' + error.message, 'error', 'reg-status');
+            }
+        });
+
+        // Login Handler
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const pass = document.getElementById('login-pass').value;
+
+            try {
+                const q = query(collection(dbService, "users"), where("email", "==", email));
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    appAuth.showMessage('User not found.', 'error', 'login-status');
+                    return;
+                }
+
+                const userDoc = querySnapshot.docs[0];
+                const userData = userDoc.data();
+
+                if (userData.password === pass) {
+                    localStorage.setItem('adminId', userDoc.id);
+                    localStorage.setItem('adminName', userData.name);
+                    window.location.href = 'admin.html';
+                } else {
+                    appAuth.showMessage('Incorrect password.', 'error', 'login-status');
+                }
+
+            } catch (error) {
+                console.error("Login Error:", error);
+                appAuth.showMessage('Login failed: ' + error.message, 'error', 'login-status');
+            }
+        });
+    </script>
+</body>
+</html>

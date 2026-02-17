@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ffffff">
+    <title>Wallet Admin - FF</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --bg-body: #ffffff;       
+            --bg-card: #f8fafc;       
+            --primary: #4f46e5;       
+            --text-main: #0f172a;     
+            --text-sub: #64748b;      
+            --border: #e2e8f0;        
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-body); color: var(--text-main); font-family: 'Plus Jakarta Sans', sans-serif; padding-bottom: 90px; }
+
+        /* HEADER - FIX APPLIED */
+        header { 
+            padding: 15px 24px; 
+            background: #ffffff; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            display: grid; /* Changed from flex to grid for better control */
+            grid-template-columns: 40px 1fr 40px; /* 3 columns: Back, Title, Refresh */
+            align-items: center; 
+            box-shadow: 0 1px 0 var(--border); 
+        }
+        
+        header h2 { 
+            font-size: 1.25rem; 
+            font-weight: 800; 
+            color: var(--text-main); /* Explicit color set */
+            text-align: center; /* Centered text within its column */
+            white-space: nowrap; /* Prevents text from breaking lines */
+            margin: 0; /* Reset margin */
+        }
+        
+        /* Back Button Styling */
+        .back-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .back-btn:hover { background: #f1f5f9; }
+
+        /* Refresh Button Styling */
+        .refresh-btn {
+            background: transparent;
+            border: none;
+            font-size: 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .refresh-btn:hover { background: #f1f5f9; }
+
+        /* CONTROLS */
+        .wallet-controls { padding: 15px 24px; display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 14px; border-radius: 16px; border: none; font-weight: 600; cursor: pointer; font-size: 0.95rem; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn:active { opacity: 0.8; transform: scale(0.98); }
+        .btn-success { background: var(--success); color: white; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+        .btn-danger { background: var(--danger); color: white; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text-main); }
+        .btn.active-tab { background: var(--text-main); color: white; border-color: var(--text-main); }
+
+        /* LIST CARDS */
+        .list-container { padding: 0 24px; }
+        .item-card { background: var(--bg-card); padding: 18px; border-radius: 20px; margin-bottom: 12px; border: 1px solid var(--border); transition: transform 0.1s; }
+        .item-card:active { transform: scale(0.99); }
+        
+        .item-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        .user-info h4 { font-weight: 700; font-size: 1rem; color: var(--text-main); margin-bottom: 4px; }
+        .user-meta { font-size: 0.8rem; color: var(--text-sub); display: flex; align-items: center; gap: 5px; }
+        
+        .trx-id { font-family: monospace; font-size: 0.85rem; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; color: var(--text-main); margin-top: 5px; display: inline-block; }
+        
+        .amount-display { font-weight: 800; font-size: 1.4rem; color: var(--text-main); }
+        .text-green { color: var(--success); }
+        .text-red { color: var(--danger); }
+
+        .action-row { display: flex; gap: 10px; margin-top: 5px; }
+        .action-row button { font-size: 0.85rem; padding: 10px; }
+
+        /* --- TOAST NOTIFICATIONS --- */
+        #toast-container { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; width: 100%; align-items: center; }
+        .toast-msg { background: rgba(15, 23, 42, 0.9); color: white; padding: 12px 24px; border-radius: 50px; font-size: 0.9rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: fadeIn 0.3s forwards; display: flex; align-items: center; gap: 8px; backdrop-filter: blur(5px); }
+        .toast-msg.error { background: rgba(239, 68, 68, 0.9); }
+        .toast-msg.success { background: rgba(16, 185, 129, 0.9); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateY(-20px); } }
+
+        /* --- MODAL CONFIRMATION PORTAL --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            z-index: 10000;
+            display: none; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s ease;
+            cursor: pointer; 
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal-box {
+            background: white; width: 90%; max-width: 320px;
+            border-radius: 24px; padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: center;
+            cursor: default; 
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+
+        .modal-icon {
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px; font-size: 1.5rem;
+        }
+        .modal-icon.approve { background: #d1fae5; color: var(--success); }
+        .modal-icon.reject { background: #fee2e2; color: var(--danger); }
+
+        .modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; color: var(--text-main); }
+        .modal-desc { font-size: 0.9rem; color: var(--text-sub); margin-bottom: 24px; line-height: 1.4; }
+        .modal-amount { font-weight: 700; color: var(--text-main); display: block; margin-top: 5px;}
+
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+        .btn-cancel { background: #f1f5f9; color: var(--text-sub); }
+        .btn-confirm { color: white; }
+
+        /* LOADING / EMPTY STATES */
+        .status-msg { text-align: center; padding: 40px; color: var(--text-sub); font-weight: 500; }
+
+    </style>
+</head>
+<body>
+
+    <!-- MODAL PORTAL -->
+    <div id="confirm-modal" class="modal-overlay" onclick="walletApp.closeModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div id="modal-icon" class="modal-icon">
+                <!-- Icon injected via JS -->
+            </div>
+            <h3 id="modal-title" class="modal-title">Confirm Action</h3>
+            <p id="modal-desc" class="modal-desc">Are you sure you want to proceed?</p>
+            
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel" onclick="walletApp.closeModal()">Cancel</button>
+                <button id="modal-confirm-btn" class="modal-btn btn-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container"></div>
+
+    <!-- HEADER -->
+    <header>
+        <!-- Back Button -->
+        <button class="back-btn" onclick="window.location.href = 'admin.html'">
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        
+        <!-- Title (Wallet Requests) -->
+        <h2>Wallet Requests</h2>
+        
+        <!-- Refresh Button -->
+        <button class="refresh-btn" onclick="window.location.reload()">
+            <i class="fa-solid fa-rotate-right"></i>
+        </button>
+    </header>
+
+    <!-- CONTROLS -->
+    <div class="wallet-controls">
+        <button id="btn-dep" class="btn btn-success active-tab" onclick="walletApp.renderFinance('deposit')">
+            <i class="fa-solid fa-arrow-down"></i> Deposits
+        </button>
+        <button id="btn-with" class="btn btn-outline" onclick="walletApp.renderFinance('withdraw')">
+            <i class="fa-solid fa-arrow-up"></i> Withdraws
+        </button>
+    </div>
+
+    <!-- TRANSACTION LIST -->
+    <div class="list-container" id="finance-list">
+        <div class="status-msg">Scanning Database...</div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, updateDoc, setDoc, query, collectionGroup, increment } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        // --- FIREBASE CONFIG ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsMkTVvmXhRcLxnYDw-lMC7cx-5XeOClA",
+            authDomain: "free-fire-tournament-4df88.firebaseapp.com",
+            databaseURL: "https://free-fire-tournament-4df88-default-rtdb.firebaseio.com",
+            projectId: "free-fire-tournament-4df88",
+            storageBucket: "free-fire-tournament-4df88.firebasestorage.app",
+            messagingSenderId: "478419003174",
+            appId: "1:478419003174:web:c6f9c523ff8fdf95b0c3e7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.walletApp = {
+            
+            // Temporary storage for pending transaction data
+            pendingAction: null,
+
+            // --- UI HELPERS ---
+            toast: (msg, type='success') => {
+                const con = document.getElementById('toast-container');
+                const el = document.createElement('div');
+                el.className = `toast-msg ${type}`;
+                el.innerHTML = `<i class="fa-solid ${type==='success'?'fa-check-circle':'fa-circle-exclamation'}"></i> ${msg}`;
+                con.appendChild(el);
+                setTimeout(() => { el.style.animation = "fadeOut 0.3s forwards"; setTimeout(() => el.remove(), 300); }, 3000);
+            },
+
+            // Show Modal Portal
+            confirmAction: (actionType, amount, callback) => {
+                const modal = document.getElementById('confirm-modal');
+                const iconContainer = document.getElementById('modal-icon');
+                const title = document.getElementById('modal-title');
+                const desc = document.getElementById('modal-desc');
+                const confirmBtn = document.getElementById('modal-confirm-btn');
+
+                // Clean amount
+                const cleanAmount = parseFloat(amount.toString().replace(/[^0-9.]/g, ''));
+                
+                // Set content based on Action Type
+                if(actionType === 'approve') {
+                    iconContainer.className = 'modal-icon approve';
+                    iconContainer.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    title.innerText = "Approve Request?";
+                    desc.innerHTML = `You are about to credit <span class="modal-amount">${cleanAmount}</span> to the user.`;
+                    confirmBtn.className = 'modal-btn btn-confirm';
+                    confirmBtn.style.background = 'var(--success)';
+                    confirmBtn.innerText = "Yes, Approve";
+                } else {
+                    iconContainer.className = 'modal-icon reject';
+                    iconContainer.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                    title.innerText = "Reject Request?";
+                    desc.innerHTML = `This will reject the request of <span class="modal-amount">${cleanAmount}</span>.`;
+                    confirmBtn.className = 'modal-btn btn-confirm';
+                    confirmBtn.style.background = 'var(--danger)';
+                    confirmBtn.innerText = "Yes, Reject";
+                }
+
+                // Store callback to execute on confirm
+                window.walletApp.pendingAction = callback;
+
+                // Show Modal
+                modal.classList.add('active');
+            },
+
+            closeModal: () => {
+                document.getElementById('confirm-modal').classList.remove('active');
+                window.walletApp.pendingAction = null;
+            },
+
+            // --- DATA RENDERING ---
+            renderFinance: async (type) => {
+                // Update Tab UI
+                const btnDep = document.getElementById('btn-dep'); 
+                const btnWith = document.getElementById('btn-with');
+                
+                if(type === 'deposit') { 
+                    btnDep.className = 'btn btn-success active-tab'; 
+                    btnWith.className = 'btn btn-outline'; 
+                } else { 
+                    btnDep.className = 'btn btn-outline'; 
+                    btnWith.className = 'btn btn-danger active-tab'; 
+                }
+
+                const list = document.getElementById('finance-list'); 
+                list.innerHTML = `<div class="status-msg"><i class="fa-solid fa-spinner fa-spin"></i> Fetching ${type}s...</div>`;
+
+                try {
+                    // Query all transactions inside all users
+                    const q = query(collectionGroup(db, 'transactions')); 
+                    const snap = await getDocs(q);
+                    
+                    let html = ""; 
+                    let count = 0;
+
+                    snap.forEach(d => {
+                        const t = d.data();
+                        // Filter for Pending and Specific Type
+                        if(t.status === 'pending' && t.type === type) {
+                            count++;
+                            
+                            // Determine User ID safely
+                            let userId = "Unknown";
+                            if (d.ref.parent.parent) {
+                                userId = d.ref.parent.parent.id;
+                            } else if (t.uid) {
+                                userId = t.uid;
+                            }
+
+                            // Clean amount
+                            const cleanAmount = t.amount.toString().replace(/[+\-]/g, '');
+                            const amountClass = type === 'deposit' ? 'text-green' : 'text-red';
+                            const sign = type === 'deposit' ? '+' : '-';
+
+                            // Last 4 digits logic
+                            const displayNumber = t.senderMobileLast4 || t.number || 'N/A';
+
+                            html += `
+                            <div class="item-card">
+                                <div class="item-top">
+                                    <div class="user-info">
+                                        <h4></h4>
+                                        <div class="user-meta">
+                                            <i class="fa-solid fa-calendar"></i> ${t.date || new Date().toLocaleDateString()}
+                                            <span style="margin:0 5px">•</span>
+                                            <i class="fa-solid fa-money-bill-transfer"></i> ${t.method || ''}
+                                        </div>
+                                        <div class="trx-id">Trx: ${t.trxId || 'N/A'}</div>
+                                        
+                                        <div class="user-meta" style="margin-top:4px; color:var(--text-sub); font-size:0.8rem;">
+                                            <i class="fa-solid fa-mobile-screen"></i> Last 4 Digits: <span style="font-weight:700; color:var(--text-main);">${displayNumber}</span>
+                                        </div>
+                                    </div>
+                                    <div class="amount-display ${amountClass}">
+                                        ${sign} ${cleanAmount}
+                                    </div>
+                                </div>
+                                <div class="action-row">
+                                    <button class="btn btn-success" onclick="walletApp.initiateProcess('${userId}', '${d.id}', '${type}', '${t.amount}', 'approve')">
+                                        <i class="fa-solid fa-check"></i> Accept
+                                    </button>
+                                    <button class="btn btn-danger" onclick="walletApp.initiateProcess('${userId}', '${d.id}', '${type}', '${t.amount}', 'reject')">
+                                        <i class="fa-solid fa-xmark"></i> Reject
+                                    </button>
+                                </div>
+                            </div>`;
+                        }
+                    });
+
+                    if(count === 0) {
+                        list.innerHTML = `<div class="status-msg">No pending ${type} requests found.</div>`;
+                    } else {
+                        list.innerHTML = html;
+                    }
+
+                } catch(e) {
+                    console.error(e);
+                    list.innerHTML = `<div class="status-msg" style="color:var(--danger)">Error fetching data.<br>${e.message}</div>`;
+                }
+            },
+
+            // Step 1: Triggered by button click. Opens Modal.
+            initiateProcess: (uid, trxId, type, amountRaw, action) => {
+                // Define what happens AFTER confirmation
+                const executeAction = async () => {
+                    walletApp.closeModal();
+                    await walletApp.processTrx(uid, trxId, type, amountRaw, action);
+                };
+
+                // Open the portal
+                walletApp.confirmAction(action, amountRaw, executeAction);
+            },
+
+            // Step 2: Actual Backend Logic (Executed only after modal confirmation)
+            processTrx: async (uid, trxId, type, amountRaw, action) => {
+                // Show processing toast
+                walletApp.toast("Processing...", "success");
+
+                try {
+                    const amount = parseFloat(amountRaw.toString().replace(/[^0-9.]/g, ''));
+                    const userRef = doc(db, "users", uid);
+                    const trxRef = doc(db, "users", uid, "transactions", trxId);
+
+                    // 1. Update Transaction Status
+                    await updateDoc(trxRef, { 
+                        status: action === 'approve' ? 'success' : 'rejected' 
+                    });
+
+                    // 2. Logic based on action
+                    if (action === 'approve') {
+                        if (type === 'deposit') {
+                            await setDoc(userRef, { balance: increment(amount) }, { merge: true });
+                            walletApp.toast("Deposit Accepted & Balance Added");
+                        } else if (type === 'withdraw') {
+                            walletApp.toast("Withdraw Approved");
+                        }
+                    } else if (action === 'reject') {
+                        if (type === 'deposit') {
+                            walletApp.toast("Deposit Rejected");
+                        } else if (type === 'withdraw') {
+                            await setDoc(userRef, { balance: increment(amount) }, { merge: true });
+                            walletApp.toast("Withdraw Rejected & Amount Refunded");
+                        }
+                    }
+
+                    // Refresh the list
+                    walletApp.renderFinance(type);
+
+                } catch(e) {
+                    console.error(e);
+                    walletApp.toast("Error: " + e.message, "error");
+                }
+            }
+        };
+
+        // Bind the confirm button click to the pending action
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+            if (window.walletApp.pendingAction) {
+                window.walletApp.pendingAction();
+            }
+        });
+
+        // Initialize with Deposits view
+        walletApp.renderFinance('deposit');
+    </script>
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin FF - App Configuration</title>
+    <!-- Fonts: Inter for English, Hind Siliguri for Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Modern Color Palette */
+            --primary-color: #4F46E5; /* Indigo */
+            --primary-hover: #4338ca;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --background-bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+            background-color: var(--background-bg);
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        /* --- Layout & Header --- */
+        .header-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+            width: 100%;
+        }
+
+        .back-btn {
+            background: white;
+            color: var(--text-main);
+            padding: 10px 16px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+        .back-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); color: var(--primary-color); }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-title i { color: var(--primary-color); }
+
+        /* --- Main Container --- */
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        /* --- Cards --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .card:hover { box-shadow: var(--shadow-lg); }
+
+        .card-header {
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        .icon-notice { background: #e0e7ff; color: var(--primary-color); }
+        .icon-payment { background: #dcfce7; color: var(--success-color); }
+
+        /* --- Form Elements --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2 Columns by default */
+            gap: 24px;
+        }
+        
+        .form-group { margin-bottom: 4px; } /* Spacing handled by grid gap mostly */
+        .full-width { grid-column: span 2; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 14px 14px 44px; /* Space for icon */
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 0.95rem;
+            background-color: #f8fafc;
+            transition: var(--transition);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+            padding-top: 14px; /* Align text properly */
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+        
+        .form-control:focus + i { color: var(--primary-color); }
+
+        .helper-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* --- Action Buttons --- */
+        .action-area {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 6px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-primary:disabled {
+            background: var(--secondary-color);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: none; /* Hidden by default */
+        }
+        .btn.loading .spinner { display: block; }
+        .btn.loading span { display: none; } /* Hide text when loading */
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* --- Toast Notification --- */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            border-left: 5px solid transparent;
+        }
+
+        .toast.show { transform: translateX(0); }
+        .toast.success { border-left-color: var(--success-color); }
+        .toast.error { border-left-color: var(--danger-color); }
+        
+        .toast-icon { font-size: 1.2rem; }
+        .toast.success .toast-icon { color: var(--success-color); }
+        .toast.error .toast-icon { color: var(--danger-color); }
+        
+        .toast-content { font-size: 0.95rem; font-weight: 500; color: var(--text-main); }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+            .header-nav { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Header -->
+    <header class="header-nav">
+        <div class="page-title">
+            <i class="fa-solid fa-sliders"></i> অ্যাপ কনফিগারেশন
+        </div>
+        <a href="admin.html" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন প্যানেলে ফিরে যান
+        </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        
+        <!-- Notice Section -->
+        <section class="card">
+            <div class="card-header">
+                <div class="icon-box icon-notice">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <h2>নোটিশ বোর্ড (Notice Board)</h2>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="conf-notice">সাধারণ নোটিশ বা ঘোষণা</label>
+                    <div class="input-wrapper">
+                        <textarea id="conf-notice" class="form-control" placeholder="এখানে গুরুত্বপূর্ণ কোনো ঘোষণা লিখুন..."></textarea>
+                        <i class="fa-solid fa-pen-nib"></i>
+                    </div>
+                    <p class="helper-text">এই টেক্সটটি অ্যাপের হোম স্ক্রিনে দেখা যাবে। HTML ট্যাগ সাপোর্ট করে।</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Payment Section -->
+        <section class="card">
+            <div class="card-header">
+                <div class="icon-box icon-payment">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <h2>পেমেন্ট মেথড (Payment Methods)</h2>
+            </div>
+            
+            <div class="form-grid">
+                <!-- bKash -->
+                <div class="form-group">
+                    <label for="conf-bkash">bKash নম্বর</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="conf-bkash" class="form-control" placeholder="017xxxxxxxx">
+                        <i class="fa-solid fa-money-bill-transfer"></i>
+                    </div>
+                    <p class="helper-text">ব্যবহারকারীরা পেমেন্ট পাঠাবে এই নম্বরে।</p>
+                </div>
+
+                <!-- Nagad -->
+                <div class="form-group">
+                    <label for="conf-nagad">Nagad নম্বর</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="conf-nagad" class="form-control" placeholder="018xxxxxxxx">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <p class="helper-text">বিকল্প পেমেন্ট নম্বর।</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Actions -->
+        <div class="action-area">
+            <button type="button" id="saveConfigBtn" class="btn btn-primary">
+                <div class="spinner"></div>
+                <span><i class="fa-solid fa-floppy-disk"></i> সেভ করুন</span>
+            </button>
+        </div>
+
+    </main>
+
+    <script type="module">
+        // --- FIREBASE SETUP ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsMkTVvmXhRcLxnYDw-lMC7cx-5XeOClA",
+            authDomain: "free-fire-tournament-4df88.firebaseapp.com",
+            databaseURL: "https://free-fire-tournament-4df88-default-rtdb.firebaseio.com",
+            projectId: "free-fire-tournament-4df88",
+            storageBucket: "free-fire-tournament-4df88.firebasestorage.app",
+            messagingSenderId: "478419003174",
+            appId: "1:478419003174:web:c6f9c523ff8fdf95b0c3e7"
+        };
+
+        const appInstance = initializeApp(firebaseConfig);
+        const dbService = getFirestore(appInstance);
+        const configCollection = doc(dbService, "config", "banner"); 
+        // --- END FIREBASE SETUP ---
+
+        // --- UI HELPERS ---
+        
+        // Toast Notification System
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+            
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} toast-icon"></i>
+                <div class="toast-content">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Trigger animation
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        };
+
+        const setLoading = (isLoading, btn) => {
+            if (isLoading) {
+                btn.classList.add('loading');
+                btn.disabled = true;
+            } else {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        };
+
+        // --- LOGIC ---
+
+        const loadConfigSettings = async () => {
+            try {
+                // Optional: Show a subtle loading state on inputs if needed
+                const docSnap = await getDoc(configCollection);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    
+                    // Populate fields
+                    document.getElementById('conf-notice').value = data.notice || "";
+                    document.getElementById('conf-bkash').value = data.bkash || "";
+                    document.getElementById('conf-nagad').value = data.nagad || "";
+                    
+                    console.log("Config loaded successfully");
+                } else {
+                    console.log("No config document found, using defaults.");
+                }
+            } catch (e) { 
+                console.error("Error loading config:", e); 
+                showToast('কনফিগারেশন লোড করতে সমস্যা হয়েছে', 'error');
+            }
+        };
+
+        const saveConfigSettings = async () => {
+            const saveBtn = document.getElementById('saveConfigBtn');
+            const notice = document.getElementById('conf-notice').value.trim();
+            const bkash = document.getElementById('conf-bkash').value.trim();
+            const nagad = document.getElementById('conf-nagad').value.trim();
+
+            // UI Feedback: Start Loading
+            setLoading(true, saveBtn);
+
+            try {
+                // Save to Firestore
+                await setDoc(configCollection, {
+                    notice: notice,
+                    bkash: bkash,
+                    nagad: nagad,
+                    lastUpdated: new Date()
+                });
+
+                // UI Feedback: Success
+                showToast('সেটিংস সফলভাবে সেভ করা হয়েছে!', 'success');
+                
+            } catch (e) { 
+                console.error("Error saving config:", e);
+                // UI Feedback: Error
+                showToast('সেভ করতে সমস্যা হয়েছে: ' + e.message, 'error');
+            } finally {
+                // UI Feedback: Stop Loading
+                setLoading(false, saveBtn);
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load Data
+            loadConfigSettings();
+
+            // Attach Event Listener
+            document.getElementById('saveConfigBtn').addEventListener('click', saveConfigSettings);
+        });
+    </script>
+</body>
+</html>

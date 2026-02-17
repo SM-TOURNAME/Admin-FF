@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin FF - Help & Rules</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Modern Color Palette */
+            --primary-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            
+            /* Theme Colors */
+            --whatsapp-color: #00a884;
+            --whatsapp-bg: #dcfce7;
+            --rules-color: #7c3aed; /* Violet */
+            --rules-bg: #ede9fe;
+            
+            /* UI Elements */
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+            background-color: var(--primary-bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(0, 168, 132, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Header --- */
+        .header-nav {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #7c3aed, #00a884);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            background: white;
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--rules-color);
+            color: var(--rules-color);
+        }
+
+        /* --- Grid Layout --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        @media (min-width: 768px) {
+            .grid-container { grid-template-columns: 1fr 1fr; }
+            .full-width-mobile { grid-column: span 2; }
+        }
+
+        /* --- Cards --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255,255,255,0.5);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .icon-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .whatsapp-card .icon-circle { background: linear-gradient(135deg, #25D366, #128C7E); }
+        .rules-card .icon-circle { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+
+        .card-title h3 { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+        .card-title p { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+
+        /* --- Form & Preview --- */
+        .input-group { margin-bottom: 20px; }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background-color: #f8fafc;
+            transition: var(--transition);
+            resize: vertical;
+        }
+
+        textarea { min-height: 120px; line-height: 1.6; }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--rules-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1);
+        }
+        
+        .whatsapp-card input:focus { border-color: var(--whatsapp-color); box-shadow: 0 0 0 4px rgba(0, 168, 132, 0.1); }
+
+        /* Preview Box */
+        .preview-container {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px dashed var(--border-color);
+        }
+
+        .preview-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .preview-content {
+            font-size: 0.95rem;
+            color: #475569;
+            line-height: 1.6;
+            word-break: break-word;
+            white-space: pre-wrap; /* Preserves formatting */
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .whatsapp-card .preview-content a { color: var(--whatsapp-color); font-weight: 700; text-decoration: none; }
+        .whatsapp-card .preview-content a:hover { text-decoration: underline; }
+
+        /* --- Buttons --- */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition);
+            margin-top: 25px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-whatsapp { background: linear-gradient(135deg, #25D366, #128C7E); box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); }
+        .btn-rules { background: linear-gradient(135deg, #8b5cf6, #7c3aed); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3); }
+
+        .btn:hover { transform: translateY(-2px); filter: brightness(110%); }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled { opacity: 0.7; cursor: not-allowed; filter: grayscale(1); }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        .btn.loading .spinner { display: block; }
+        .btn.loading span { display: none; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* --- Toast Notification --- */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            border-left: 5px solid #333;
+        }
+
+        .toast.show { transform: translateX(0); }
+        .toast.success { border-left-color: var(--whatsapp-color); }
+        .toast.error { border-left-color: #ef4444; }
+        
+        .toast-icon { font-size: 1.2rem; }
+        .toast.success .toast-icon { color: var(--whatsapp-color); }
+        .toast.error .toast-icon { color: #ef4444; }
+        
+        .toast-content { font-size: 0.95rem; font-weight: 500; color: var(--text-main); }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .header-nav { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .grid-container { grid-template-columns: 1fr; }
+            .full-width-mobile { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Header -->
+    <header class="header-nav">
+        <div class="page-title">
+            <i class="fa-solid fa-shield-halved"></i> হেল্প এবং রুলস সেটআপ
+        </div>
+        <a href="admin.html" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন প্যানেলে ফিরে যান
+        </a>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="grid-container">
+        
+        <!-- WhatsApp Card -->
+        <section class="card whatsapp-card">
+            <div class="card-header">
+                <div class="icon-circle">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </div>
+                <div class="card-title">
+                    <h3>WhatsApp সাপোর্ট</h3>
+                    <p>ইউজারদের সাথে যোগাযোগের লিংক</p>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="whatsappLink">WhatsApp লিংক (URL)</label>
+                <input type="url" id="whatsappLink" placeholder="https://wa.me/88017xxxxxxxx" oninput="updateWhatsAppPreview()">
+            </div>
+
+            <div class="preview-container">
+                <div class="preview-label"><i class="fa-solid fa-eye"></i> প্রিভিউ</div>
+                <div class="preview-content" id="whatsapp-preview-text">
+                    কোনো লিংক সেট করা নেই।
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-whatsapp" id="saveWhatsappBtn">
+                <div class="spinner"></div>
+                <span><i class="fa-solid fa-check"></i> সেভ করুন</span>
+            </button>
+        </section>
+
+        <!-- Rules Card -->
+        <section class="card rules-card full-width-mobile">
+            <div class="card-header">
+                <div class="icon-circle">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div class="card-title">
+                    <h3>অ্যাপ রুলস ও নিয়মাবলী</h3>
+                    <p>গেম বা অ্যাপের নিয়মকানুন লিখুন</p>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="rulesContent">রুলস কন্টেন্ট</label>
+                <textarea id="rulesContent" placeholder="১. হ্যাকিং নিষিদ্ধ।&#10;২. অন্য প্লেয়ারদের সম্মান করুন..." oninput="updateRulesPreview()"></textarea>
+            </div>
+
+            <div class="preview-container">
+                <div class="preview-label"><i class="fa-solid fa-eye"></i> ইউজার ভিউ</div>
+                <div class="preview-content" id="rules-preview-text">
+                    এখনো কোনো নিয়ম লেখা হয়নি।
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-rules" id="updateRulesBtn">
+                <div class="spinner"></div>
+                <span><i class="fa-solid fa-floppy-disk"></i> আপডেট করুন</span>
+            </button>
+        </section>
+
+    </main>
+
+    <script type="module">
+        // --- FIREBASE SETUP ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsMkTVvmXhRcLxnYDw-lMC7cx-5XeOClA",
+            authDomain: "free-fire-tournament-4df88.firebaseapp.com",
+            databaseURL: "https://free-fire-tournament-4df88-default-rtdb.firebaseio.com",
+            projectId: "free-fire-tournament-4df88",
+            storageBucket: "free-fire-tournament-4df88.firebasestorage.app",
+            messagingSenderId: "478419003174",
+            appId: "1:478419003174:web:c6f9c523ff8fdf95b0c3e7"
+        };
+
+        const appInstance = initializeApp(firebaseConfig);
+        const dbService = getFirestore(appInstance);
+        const whatsappConfigDoc = doc(dbService, "config", "whatsapp");
+        const rulesConfigDoc = doc(dbService, "config", "rules");
+        // --- END FIREBASE SETUP ---
+
+        // --- DOM ELEMENTS ---
+        const whatsappInput = document.getElementById('whatsappLink');
+        const whatsappPreview = document.getElementById('whatsapp-preview-text');
+        const whatsappBtn = document.getElementById('saveWhatsappBtn');
+
+        const rulesInput = document.getElementById('rulesContent');
+        const rulesPreview = document.getElementById('rules-preview-text');
+        const rulesBtn = document.getElementById('updateRulesBtn');
+
+        // --- GLOBAL FUNCTIONS (Exposed to Window) ---
+        window.updateWhatsAppPreview = () => {
+            const link = whatsappInput.value.trim();
+            if (link) {
+                whatsappPreview.innerHTML = `<a href="${link}" target="_blank">চ্যাট করতে ক্লিক করুন <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
+            } else {
+                whatsappPreview.textContent = "কোনো লিংক সেট করা নেই।";
+            }
+        };
+
+        window.updateRulesPreview = () => {
+            const content = rulesInput.value.trim();
+            rulesPreview.textContent = content || "এখনো কোনো নিয়ম লেখা হয়নি।";
+        };
+
+        // --- UI HELPERS ---
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+            
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} toast-icon"></i>
+                <div class="toast-content">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add('show'));
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        };
+
+        const setLoading = (btn, isLoading) => {
+            if (isLoading) {
+                btn.classList.add('loading');
+                btn.disabled = true;
+            } else {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        };
+
+        // --- WHATSAPP LOGIC ---
+        const loadWhatsappLink = async () => {
+            try {
+                const docSnap = await getDoc(whatsappConfigDoc);
+                if (docSnap.exists()) {
+                    const link = docSnap.data().link || "";
+                    whatsappInput.value = link;
+                    window.updateWhatsAppPreview();
+                }
+            } catch (e) { console.error(e); }
+        };
+
+        const saveWhatsappLink = async () => {
+            const link = whatsappInput.value.trim();
+            setLoading(whatsappBtn, true);
+
+            try {
+                await setDoc(whatsappConfigDoc, { link, lastUpdated: new Date() }, { merge: true });
+                showToast('WhatsApp লিংক সেভ হয়েছে!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('সেভ করতে সমস্যা হয়েছে', 'error');
+            } finally {
+                setLoading(whatsappBtn, false);
+            }
+        };
+
+        // --- RULES LOGIC ---
+        const loadRules = async () => {
+            try {
+                const docSnap = await getDoc(rulesConfigDoc);
+                if (docSnap.exists()) {
+                    const content = docSnap.data().content || "";
+                    rulesInput.value = content;
+                    window.updateRulesPreview();
+                }
+            } catch (e) { console.error(e); }
+        };
+
+        const saveRules = async () => {
+            const content = rulesInput.value.trim();
+            setLoading(rulesBtn, true);
+
+            try {
+                await setDoc(rulesConfigDoc, { content, lastUpdated: new Date() }, { merge: true });
+                showToast('নিয়মাবলী আপডেট হয়েছে!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('আপডেট করতে সমস্যা হয়েছে', 'error');
+            } finally {
+                setLoading(rulesBtn, false);
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadWhatsappLink();
+            loadRules();
+            
+            whatsappBtn.addEventListener('click', saveWhatsappLink);
+            rulesBtn.addEventListener('click', saveRules);
+        });
+    </script>
+</body>
+</html>

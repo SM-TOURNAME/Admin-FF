@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin FF - User App Texts</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Creative Green Theme */
+            --primary-color: #10b981; /* Emerald */
+            --primary-hover: #059669;
+            --secondary-color: #0d9488; /* Teal */
+            --accent-color: #34d399;
+            
+            --bg-body: #f0fdf4;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-glow: 0 4px 20px rgba(16, 185, 129, 0.2);
+            
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+            background-color: var(--bg-body);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(13, 148, 136, 0.1) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Header --- */
+        .header-nav {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .back-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateX(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* --- Main Card --- */
+        .main-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative Top Border */
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 6px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .card-header-text {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .card-header-text h2 {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .card-header-text p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .highlight-tag {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary-color);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        /* --- Form Styling --- */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        label i { color: var(--secondary-color); }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            transition: var(--transition);
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+        
+        .text-input:focus + .input-icon {
+            color: var(--primary-color);
+        }
+
+        /* --- Live Preview Badge --- */
+        .preview-badge {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+            font-weight: 600;
+            background: #f0fdfa;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(13, 148, 136, 0.2);
+        }
+        .preview-badge span {
+            color: var(--text-main);
+            font-weight: 400;
+            margin-left: 5px;
+        }
+
+        /* --- Button --- */
+        .btn-save {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition);
+            box-shadow: var(--shadow-glow);
+            margin-top: 10px;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.4);
+        }
+        .btn-save:active { transform: translateY(0); }
+        .btn-save:disabled { background: var(--text-muted); cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        .btn-save.loading .spinner { display: block; }
+        .btn-save.loading span { display: none; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* --- Toast Notification --- */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            border-left: 5px solid transparent;
+        }
+
+        .toast.show { transform: translateX(0); }
+        .toast.success { border-left-color: var(--primary-color); }
+        .toast.error { border-left-color: #ef4444; }
+        
+        .toast-icon { font-size: 1.2rem; }
+        .toast.success .toast-icon { color: var(--primary-color); }
+        .toast.error .toast-icon { color: #ef4444; }
+        
+        .toast-content { font-size: 0.95rem; font-weight: 500; color: var(--text-main); }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body { padding: 15px; }
+            .header-nav { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .back-btn { width: 100%; justify-content: center; }
+            .main-card { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Header -->
+    <header class="header-nav">
+        <div class="page-title">
+            <i class="fa-solid fa-file-lines"></i> হেল্পার টেক্সট সেটআপ
+        </div>
+        <a href="admin.html" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন প্যানেলে ফিরে যান
+        </a>
+    </header>
+
+    <!-- Main Card -->
+    <main class="main-card">
+        <div class="card-header-text">
+            <h2>ইউজার অ্যাপ টেক্সট কনফিগারেশন</h2>
+            <p>ডিপোজিট, উইথড্র এবং ট্রান্সফার পেজের জন্য হেল্পার টেক্সট দিন।</p>
+            <p style="margin-top: 5px; font-size: 0.85rem;">
+                টিপস: ডায়নামিক ভ্যালুর জন্য <span class="highlight-tag">[AMOUNT]</span> ট্যাগটি ব্যবহার করুন।
+            </p>
+        </div>
+
+        <form id="app-texts-form">
+            
+            <!-- Deposit Text -->
+            <div class="form-group">
+                <label for="depositHelperText">
+                    <i class="fa-solid fa-circle-dollar-to-slot"></i> ডিপোজিট হেল্পার টেক্সট
+                </label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-pen input-icon"></i>
+                    <input type="text" id="depositHelperText" class="text-input" placeholder="যেমন: আপনি মিনিমাম [AMOUNT] টাকা ডিপোজিট করতে পারবেন।" required oninput="window.updatePreview(this, 'depositPreview')">
+                </div>
+                <div class="preview-badge">Preview: <span id="depositPreview">কোনো টেক্সট নেই</span></div>
+            </div>
+
+            <!-- Withdraw Text -->
+            <div class="form-group">
+                <label for="withdrawHelperText">
+                    <i class="fa-solid fa-money-bill-transfer"></i> উইথড্র হেল্পার টেক্সট
+                </label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-pen input-icon"></i>
+                    <input type="text" id="withdrawHelperText" class="text-input" placeholder="যেমন: আপনি মিনিমাম [AMOUNT] টাকা উত্তোলন করতে পারবেন।" required oninput="window.updatePreview(this, 'withdrawPreview')">
+                </div>
+                <div class="preview-badge">Preview: <span id="withdrawPreview">কোনো টেক্সট নেই</span></div>
+            </div>
+
+            <!-- Transfer Text -->
+            <div class="form-group">
+                <label for="transferHelperText">
+                    <i class="fa-solid fa-right-left"></i> ট্রান্সফার হেল্পার টেক্সট
+                </label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-pen input-icon"></i>
+                    <input type="text" id="transferHelperText" class="text-input" placeholder="যেমন: আপনি মিনিমাম [AMOUNT] টাকা ট্রান্সফার করতে পারবেন।" required oninput="window.updatePreview(this, 'transferPreview')">
+                </div>
+                <div class="preview-badge">Preview: <span id="transferPreview">কোনো টেক্সট নেই</span></div>
+            </div>
+
+            <button type="submit" class="btn-save" id="saveBtn">
+                <div class="spinner"></div>
+                <span><i class="fa-solid fa-floppy-disk"></i> সেভ করুন</span>
+            </button>
+        </form>
+    </main>
+
+    <script type="module">
+        // --- FIREBASE SETUP ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsMkTVvmXhRcLxnYDw-lMC7cx-5XeOClA",
+            authDomain: "free-fire-tournament-4df88.firebaseapp.com",
+            databaseURL: "https://free-fire-tournament-4df88-default-rtdb.firebaseio.com",
+            projectId: "free-fire-tournament-4df88",
+            storageBucket: "free-fire-tournament-4df88.firebasestorage.app",
+            messagingSenderId: "478419003174",
+            appId: "1:478419003174:web:c6f9c523ff8fdf95b0c3e7"
+        };
+
+        const appInstance = initializeApp(firebaseConfig);
+        const dbService = getFirestore(appInstance);
+        const configCollection = doc(dbService, "config", "userAppTexts"); 
+        // --- END FIREBASE SETUP ---
+
+        // --- GLOBAL FUNCTIONS (Exposed for oninput) ---
+        window.updatePreview = (input, previewId) => {
+            let text = input.value;
+            const previewEl = document.getElementById(previewId);
+            
+            if (!text) {
+                previewEl.textContent = "কোনো টেক্সট নেই";
+                previewEl.style.color = "var(--text-muted)";
+                return;
+            }
+            
+            // Simulate dynamic replacement for preview
+            const simulatedText = text.replace(/\[AMOUNT\]/g, "৫০০ টাকা");
+            previewEl.textContent = simulatedText;
+            previewEl.style.color = "var(--text-main)";
+        };
+
+        // --- UI HELPERS ---
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+            
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} toast-icon"></i>
+                <div class="toast-content">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add('show'));
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        };
+
+        const setLoading = (isLoading) => {
+            const btn = document.getElementById('saveBtn');
+            if (isLoading) {
+                btn.classList.add('loading');
+                btn.disabled = true;
+            } else {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        };
+
+        // --- LOGIC ---
+        const loadAppTexts = async () => {
+            try {
+                // FIX 1: Syntax error corrected here (removed the dot after await)
+                const docSnap = await getDoc(configCollection);
+                
+                if (docSnap.exists()) {
+                    const t = docSnap.data();
+                    
+                    const setVal = (id, val) => {
+                        const el = document.getElementById(id);
+                        el.value = val || '';
+                        // FIX 2: Manually trigger preview update when data is loaded programmatically
+                        window.updatePreview(el, id.replace('HelperText', 'Preview'));
+                    };
+
+                    setVal('depositHelperText', t.depositHelperText);
+                    setVal('withdrawHelperText', t.withdrawHelperText);
+                    setVal('transferHelperText', t.transferHelperText);
+                }
+            } catch (e) { 
+                console.error("Error loading app texts:", e); 
+            }
+        };
+
+        const saveAppTexts = async (e) => {
+            e.preventDefault();
+            const depositHelperText = document.getElementById('depositHelperText').value.trim();
+            const withdrawHelperText = document.getElementById('withdrawHelperText').value.trim();
+            const transferHelperText = document.getElementById('transferHelperText').value.trim();
+
+            if (!depositHelperText || !withdrawHelperText || !transferHelperText) {
+                showToast('সকল টেক্সট ফিল্ড পূরণ করা আবশ্যক', 'error');
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                await setDoc(configCollection, {
+                    depositHelperText: depositHelperText,
+                    withdrawHelperText: withdrawHelperText,
+                    transferHelperText: transferHelperText,
+                    lastUpdated: new Date()
+                }, { merge: true });
+                
+                showToast('টেক্সট সফলভাবে সেভ হয়েছে!', 'success');
+            } catch (err) { 
+                console.error("Error saving app texts:", err);
+                showToast('সেভ করতে সমস্যা হয়েছে', 'error');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('app-texts-form').addEventListener('submit', saveAppTexts);
+            loadAppTexts();
+        });
+    </script>
+</body>
+</html>
